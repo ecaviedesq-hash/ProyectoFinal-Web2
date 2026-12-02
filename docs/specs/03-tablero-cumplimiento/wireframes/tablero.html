@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wireframe · Tablero</title>
+<style>
+  body { margin: 24px; background: #050307; color: #fff; font: 16px/24px Sora, system-ui, sans-serif; }
+  .nums { display: flex; gap: 12px; flex-wrap: wrap; }
+  .nums div { border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 12px 16px; min-width: 120px; }
+  strong { font-size: 28px; display: block; }
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+  th, td { text-align: left; padding: 12px; border-bottom: 1px solid rgba(255,255,255,.14); }
+  th { color: #A8A3B4; font-size: 14px; }
+  p { color: #A8A3B4; font-size: 14px; }
+</style>
+</head>
+<body>
+<p>Wireframe de la spec 03. No hay campana de avisos.</p>
+<h1>Tablero de cumplimiento</h1>
+<div class="nums">
+  <div><strong>2</strong>Por reasignar</div>
+  <div><strong>3</strong>Vencidas</div>
+  <div><strong>3</strong>Próximas a vencer</div>
+  <div><strong>4</strong>Pendientes</div>
+  <div><strong>2</strong>Completadas</div>
+</div>
+<table>
+  <thead><tr><th>Tarea</th><th>Lugar</th><th>Responsables</th><th>Hora límite</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr><td>Montar la mesa de registro</td><td>Hall de entrada</td><td>Sin responsables</td><td>18 abr 2027, 07:00</td><td>Vencida · Por reasignar</td></tr>
+    <tr><td>Recibir al jurado en la entrada principal</td><td>Entrada principal</td><td>Camila Ruiz, Diego Mora</td><td>18 abr 2027, 08:30</td><td>Próxima a vencer</td></tr>
+    <tr><td>Entregar kits de bienvenida al staff</td><td>Mesa de staff</td><td>Andrés Vela</td><td>18 abr 2027, 08:00</td><td>Completada</td></tr>
+  </tbody>
+</table>
+</body>
+</html>
