@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wireframe · Nueva tarea</title>
+<style>
+  body { margin: 24px; background: #050307; color: #fff; font: 16px/24px Sora, system-ui, sans-serif; }
+  main { max-width: 640px; }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  .caja { border: 1px dashed rgba(255,255,255,.4); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+  .campo { height: 44px; border: 1px solid #B7B0C4; border-radius: 6px; }
+  .ancho { height: 96px; }
+  button { height: 44px; border: 0; border-radius: 6px; background: #A46CFB; color: #0B0612; font-weight: 700; }
+  p { color: #A8A3B4; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p>Wireframe de la spec 01. No es la pantalla final.</p>
+  <h1>Nueva tarea</h1>
+  <form class="caja">
+    <label>Título de la tarea<input class="campo" disabled></label>
+    <label>Lugar<input class="campo" disabled></label>
+    <label>Fecha límite<input class="campo" disabled></label>
+    <label>Hora límite<input class="campo" disabled></label>
+    <p>Responsables. Se puede dejar sin nadie.</p>
+    <label>Pasos, uno por línea<textarea class="campo ancho" disabled></textarea></label>
+    <button type="button">Guardar tarea</button>
+  </form>
+</main>
+</body>
+</html>
