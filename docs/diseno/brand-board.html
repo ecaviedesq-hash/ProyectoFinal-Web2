@@ -10,20 +10,20 @@
 <style>
 /* Tokens: copiados de DESIGN.md §5. Ningún otro color o fuente se usa como valor visual. */
 :root {
-  --color-fondo: #F3F1F7;
-  --color-superficie: #FFFFFF;
-  --color-superficie-alta: #E8E4F2;
-  --color-borde: #D9D4E4;
-  --color-borde-control: #6E6880;
-  --color-texto: #1A1523;
-  --color-texto-suave: #5C5670;
-  --color-acento: #5B2BB5;
-  --color-sobre-acento: #FFFFFF;
-  --color-pendiente: #1E4E8C; --color-pendiente-fondo: #E4EEF8;
-  --color-proxima: #8A5A00; --color-proxima-fondo: #FCF0D6;
-  --color-vencida: #B42318; --color-vencida-fondo: #FDE7E5;
-  --color-completada: #276B43; --color-completada-fondo: #E4F3EA;
-  --color-reasignar: #7A3E12; --color-reasignar-fondo: #F8E8DC;
+  --color-fondo: #050307;
+  --color-superficie: #0B0612;
+  --color-superficie-alta: #1A1228;
+  --color-borde: rgba(255, 255, 255, 0.14);
+  --color-borde-control: #B7B0C4;
+  --color-texto: #FFFFFF;
+  --color-texto-suave: #A8A3B4;
+  --color-acento: #A46CFB;
+  --color-sobre-acento: #0B0612;
+  --color-pendiente: #E7DEFF; --color-pendiente-fondo: #2A2150;
+  --color-proxima: #5CF000; --color-proxima-fondo: #143006;
+  --color-vencida: #FFD2CC; --color-vencida-fondo: #4A1820;
+  --color-completada: #C8FFD4; --color-completada-fondo: #123222;
+  --color-reasignar: #FFE0B0; --color-reasignar-fondo: #3A2810;
   --fuente-texto: "Sora", system-ui, sans-serif;
   --espacio-1: 4px; --espacio-2: 8px; --espacio-3: 12px; --espacio-4: 16px;
   --espacio-5: 24px; --espacio-6: 32px; --espacio-7: 48px; --espacio-8: 64px;
@@ -35,7 +35,7 @@
 @media (prefers-reduced-motion: reduce) { :root { --duracion: 0ms; } }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--color-fondo); color: var(--color-texto); font-family: var(--fuente-texto); font-size: 16px; line-height: 24px; font-weight: 400; }
+body { margin: 0; background: var(--color-fondo); color: var(--color-texto); font-family: var(--fuente-texto); font-size: 16px; line-height: 24px; font-weight: 400; color-scheme: dark; }
 .contenedor { max-width: 1100px; margin: 0 auto; padding: var(--espacio-7) var(--espacio-6) var(--espacio-8); }
 @media (max-width: 640px) { .contenedor { padding: var(--espacio-6) var(--espacio-4); } }
 
@@ -177,14 +177,14 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
   <section>
     <h2>Color · base</h2>
     <div class="rejilla r5">
-      <div class="muestra"><div class="color" style="background:var(--color-fondo)"></div><div class="datos"><strong>Fondo</strong><br><code>--color-fondo</code><br><code>#F3F1F7</code></div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-superficie)"></div><div class="datos"><strong>Superficie</strong><br><code>--color-superficie</code><br><code>#FFFFFF</code></div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-superficie-alta)"></div><div class="datos"><strong>Superficie alta</strong><br><code>--color-superficie-alta</code><br><code>#E8E4F2</code></div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-borde)"></div><div class="datos"><strong>Borde</strong><br><code>--color-borde</code><br><code>#D9D4E4</code></div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-borde-control)"></div><div class="datos"><strong>Borde de control</strong><br><code>--color-borde-control</code><br><code>#6E6880</code> · 5.31:1</div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-texto)"></div><div class="datos"><strong>Texto</strong><br><code>--color-texto</code><br><code>#1A1523</code> · 17.87:1</div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-texto-suave)"></div><div class="datos"><strong>Texto suave</strong><br><code>--color-texto-suave</code><br><code>#5C5670</code> · 6.95:1</div></div>
-      <div class="muestra"><div class="color" style="background:var(--color-acento)"></div><div class="datos"><strong>Acento</strong><br><code>--color-acento</code><br><code>#5B2BB5</code> · 8.54:1</div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-fondo)"></div><div class="datos"><strong>Fondo</strong><br><code>--color-fondo</code><br><code>#050307</code></div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-superficie)"></div><div class="datos"><strong>Superficie</strong><br><code>--color-superficie</code><br><code>#0B0612</code></div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-superficie-alta)"></div><div class="datos"><strong>Superficie alta</strong><br><code>--color-superficie-alta</code><br><code>#1A1228</code></div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-borde)"></div><div class="datos"><strong>Borde</strong><br><code>--color-borde</code><br><code>rgba(255,255,255,.14)</code></div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-borde-control)"></div><div class="datos"><strong>Borde de control</strong><br><code>--color-borde-control</code><br><code>#B7B0C4</code> · 9.55:1</div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-texto)"></div><div class="datos"><strong>Texto</strong><br><code>--color-texto</code><br><code>#FFFFFF</code> · 20.02:1</div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-texto-suave)"></div><div class="datos"><strong>Texto suave</strong><br><code>--color-texto-suave</code><br><code>#A8A3B4</code> · 8.16:1</div></div>
+      <div class="muestra"><div class="color" style="background:var(--color-acento)"></div><div class="datos"><strong>Acento</strong><br><code>--color-acento</code><br><code>#A46CFB</code> · 5.83:1</div></div>
     </div>
   </section>
 
@@ -192,11 +192,11 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
     <h2>Color · estados de una tarea</h2>
     <p class="suave pequeno">Contraste del texto sobre el fondo de su insignia. Mínimo 4.5:1. Los nombres son los del PRD.</p>
     <div class="rejilla r5">
-      <div class="par e-pendiente"><strong>Pendiente</strong><span class="codigo">#1E4E8C / #E4EEF8</span><br><span class="codigo">7.09:1</span></div>
-      <div class="par e-proxima"><strong>Próxima a vencer</strong><span class="codigo">#8A5A00 / #FCF0D6</span><br><span class="codigo">5.24:1</span></div>
-      <div class="par e-vencida"><strong>Vencida</strong><span class="codigo">#B42318 / #FDE7E5</span><br><span class="codigo">5.55:1</span></div>
-      <div class="par e-completada"><strong>Completada</strong><span class="codigo">#276B43 / #E4F3EA</span><br><span class="codigo">5.60:1</span></div>
-      <div class="par e-reasignar"><strong>Por reasignar</strong><span class="codigo">#7A3E12 / #F8E8DC</span><br><span class="codigo">6.96:1</span></div>
+      <div class="par e-pendiente"><strong>Pendiente</strong><span class="codigo">#E7DEFF / #2A2150</span><br><span class="codigo">11.38:1</span></div>
+      <div class="par e-proxima"><strong>Próxima a vencer</strong><span class="codigo">#5CF000 / #143006</span><br><span class="codigo">9.57:1</span></div>
+      <div class="par e-vencida"><strong>Vencida</strong><span class="codigo">#FFD2CC / #4A1820</span><br><span class="codigo">10.63:1</span></div>
+      <div class="par e-completada"><strong>Completada</strong><span class="codigo">#C8FFD4 / #123222</span><br><span class="codigo">12.43:1</span></div>
+      <div class="par e-reasignar"><strong>Por reasignar</strong><span class="codigo">#FFE0B0 / #3A2810</span><br><span class="codigo">11.09:1</span></div>
     </div>
   </section>
 

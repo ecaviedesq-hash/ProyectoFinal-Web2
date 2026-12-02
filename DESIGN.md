@@ -1,7 +1,7 @@
 # Turno de piso
 
 **Sistema de diseño** de la herramienta de organización de staff del Interact2Hack.
-**Versión:** 1.0 · **Fecha:** 24 de noviembre de 2026 · **Equipo:** Mateo Sarango y Esteban Caviedes
+**Versión:** 1.1 · **Fecha:** 2 de diciembre de 2026 · **Equipo:** Mateo Sarango y Esteban Caviedes
 **Manda sobre** el brand board y sobre cualquier boceto de `docs/diseno/direcciones/`. Si algo no coincide, se corrige el tablero, no este archivo.
 
 El producto que viste está en `docs/prd/PRD.md`. Este archivo dice cómo se ve y cómo se comporta la interfaz. No elige framework ni librería de componentes.
@@ -26,16 +26,16 @@ El brief completo está en `docs/diseno/brief.md`. Lo escribió el equipo.
 
 Se eligió la dirección 3 frente a «Señal neón» y «Hoja de llamado». La crítica está en `docs/diseno/criticas/critica-direccion.md`.
 
-1. **Fondo claro.** La mesa de staff y el pasillo no son una sala oscura. Un fondo noche se lee peor con luz de día (C-11).
-2. **Un solo acento, el morado del evento `#5B2BB5`.** Es el color de la acción principal (confirmar, guardar, entrar). No pinta ningún estado de tarea: si lo hiciera, «acción» y «estado» serían la misma señal (C-01, C-12).
-3. **Una sola familia: Sora.** Es la fuente de texto del evento y se lee a 16 px. Big Shoulders Display se queda en el sitio público (C-02).
+1. **Fondo noche del brandboard Señal Neón.** El 2 de diciembre el prototipo pasó a la paleta oficial del evento: negro `#050307`, superficie `#0B0612` y acento `#A46CFB`. El fondo claro de la dirección 3 queda como antecedente en `docs/diseno/direcciones/03-turno-de-piso.html`.
+2. **Un solo acento, el morado `#A46CFB`.** Es el color de la acción principal (confirmar, guardar, entrar). No pinta ningún estado de tarea. El texto del botón es tinta `#0B0612`, porque blanco sobre ese morado queda en 3.43:1 y no llega a 4.5:1.
+3. **Sora para la interfaz. Big Shoulders Display solo en el nombre «Turno de piso».** El resto no baja de 14 px.
 4. **Cinco señales de tarea, nunca solo color.** Pendiente, próxima a vencer, vencida, completada y por reasignar. Cada una tiene palabra, icono y un par de color propio. Los nombres son los del PRD (R10, R14).
 5. **La tarjeta no se rellena del color del estado.** El color va en la insignia y en un borde izquierdo de 4 px. El título queda en texto principal (C-04).
 6. **Por reasignar se suma al estado de tiempo.** Una tarea vencida y sin responsable lleva las dos insignias (R14, C-08).
 7. **La fila del checklist es el control.** Alto mínimo 44 px. El paso marcado dice quién y a qué hora (R5, C-07).
 8. **El botón no es una píldora.** Radio de 6 px, para no confundirlo con la insignia (C-13).
 9. **Sin pulso y sin emoji.** La urgencia es texto. El movimiento dura 120 ms y desaparece si la persona pidió menos movimiento (C-03, C-09, C-14).
-10. **La identidad es de esta herramienta** (P-11, S-08). Inspirada en el evento, no copiada del brandboard «Señal Neón».
+10. **La paleta es la del brandboard Señal Neón** que entregó el equipo el 2 de diciembre. Los nombres, los estados y la estructura siguen siendo los de esta herramienta (P-11, S-08).
 
 ## 4. Qué tiene que cubrir
 
@@ -54,39 +54,40 @@ Contraste calculado con la fórmula de luminancia relativa de WCAG 2.2. El texto
 
 | Token | Hex | Rol | Contraste |
 | --- | --- | --- | --- |
-| `--color-fondo` | `#F3F1F7` | Fondo de la página | — |
-| `--color-superficie` | `#FFFFFF` | Tarjetas, filas, campos | — |
-| `--color-superficie-alta` | `#E8E4F2` | Fondo de apoyo, esqueleto de carga | — |
-| `--color-borde` | `#D9D4E4` | Separador de tarjeta. No es el borde de un control. | — |
-| `--color-borde-control` | `#6E6880` | Borde de campo, casilla y botón secundario | 5.31:1 sobre superficie · 4.74:1 sobre fondo · 4.25:1 sobre superficie alta |
-| `--color-texto` | `#1A1523` | Texto principal | 17.87:1 sobre superficie · 15.94:1 sobre fondo · 14.30:1 sobre superficie alta |
-| `--color-texto-suave` | `#5C5670` | Hora, ayuda, meta | 6.95:1 sobre superficie · 6.20:1 sobre fondo · 5.57:1 sobre superficie alta |
-| `--color-acento` | `#5B2BB5` | Acción principal y anillo de foco | 8.54:1 del texto blanco sobre el acento · 7.62:1 del acento sobre el fondo |
-| `--color-sobre-acento` | `#FFFFFF` | Texto del botón primario | 8.54:1 sobre el acento |
+| `--color-fondo` | `#050307` | Fondo de la página | — |
+| `--color-superficie` | `#0B0612` | Tarjetas, filas, campos | — |
+| `--color-superficie-alta` | `#1A1228` | Fondo de apoyo y perfil activo | — |
+| `--color-borde` | `rgba(255, 255, 255, 0.14)` | Separador de tarjeta. No es el borde de un control. | — |
+| `--color-borde-control` | `#B7B0C4` | Borde de campo, casilla y botón secundario | 9.55:1 sobre superficie · 9.80:1 sobre fondo |
+| `--color-texto` | `#FFFFFF` | Texto principal | 20.02:1 sobre superficie · 20.54:1 sobre fondo |
+| `--color-texto-suave` | `#A8A3B4` | Hora, ayuda, meta | 8.16:1 sobre superficie · 8.37:1 sobre fondo |
+| `--color-acento` | `#A46CFB` | Acción principal y anillo de foco | 5.83:1 de la tinta sobre el acento · 5.98:1 del acento sobre el fondo |
+| `--color-sobre-acento` | `#0B0612` | Texto del botón primario | 5.83:1 sobre el acento |
 
 Estados de una tarea. El primer color es el texto y el icono; el segundo es el fondo de la insignia. El par cumple 4.5:1.
 
 | Token de texto | Token de fondo | Estado del PRD | Hex | Contraste del par | También sobre superficie |
 | --- | --- | --- | --- | --- | --- |
-| `--color-pendiente` | `--color-pendiente-fondo` | Pendiente | `#1E4E8C` / `#E4EEF8` | 7.09:1 | 8.32:1 |
-| `--color-proxima` | `--color-proxima-fondo` | Próxima a vencer | `#8A5A00` / `#FCF0D6` | 5.24:1 | 5.93:1 |
-| `--color-vencida` | `--color-vencida-fondo` | Vencida | `#B42318` / `#FDE7E5` | 5.55:1 | 6.57:1 |
-| `--color-completada` | `--color-completada-fondo` | Completada | `#276B43` / `#E4F3EA` | 5.60:1 | 6.42:1 |
-| `--color-reasignar` | `--color-reasignar-fondo` | Por reasignar | `#7A3E12` / `#F8E8DC` | 6.96:1 | 8.32:1 |
+| `--color-pendiente` | `--color-pendiente-fondo` | Pendiente | `#E7DEFF` / `#2A2150` | 11.38:1 | 15.53:1 sobre superficie |
+| `--color-proxima` | `--color-proxima-fondo` | Próxima a vencer | `#5CF000` / `#143006` | 9.57:1 | 13.27:1 sobre superficie |
+| `--color-vencida` | `--color-vencida-fondo` | Vencida | `#FFD2CC` / `#4A1820` | 10.63:1 | 14.63:1 sobre superficie |
+| `--color-completada` | `--color-completada-fondo` | Completada | `#C8FFD4` / `#123222` | 12.43:1 | 17.84:1 sobre superficie |
+| `--color-reasignar` | `--color-reasignar-fondo` | Por reasignar | `#FFE0B0` / `#3A2810` | 11.09:1 | 15.77:1 sobre superficie |
 
-El texto de error del formulario usa `--color-vencida` (6.57:1 sobre superficie). No se crea un rojo nuevo.
+El texto de error del formulario usa `--color-vencida` (14.63:1 sobre superficie). No se crea un rojo nuevo. La lima `#5CF000` es el dato que está por vencer, no un botón.
 
 ### 5.2 Tipografía
 
 | Token | Valor |
 | --- | --- |
 | `--fuente-texto` | `"Sora", system-ui, sans-serif` |
+| Nombre de la herramienta | Big Shoulders Display, 40 px, solo en «Turno de piso» |
 | Título | 28 px / 34 px · peso 700 |
 | Sección | 20 px / 26 px · peso 700 |
 | Cuerpo | 16 px / 24 px · peso 400 |
 | Pequeño | 14 px / 20 px · peso 400. La insignia y el pequeño en negrita usan peso 700. |
 
-No hay segunda familia. No se baja de 14 px.
+No se baja de 14 px. Big Shoulders Display no se usa en títulos de pantalla, botones ni cuerpo.
 
 ### 5.3 Espaciado
 
@@ -178,14 +179,16 @@ El orden de lectura sigue a R16: por reasignar, vencidas, próximas a vencer, pe
 ## 7. Accesibilidad
 
 - Texto a 4.5:1 como mínimo. Los pares y sus cifras están en la sección 5.1.
-- Borde de control a 3:1 como mínimo. `#6E6880` da 5.31:1 sobre blanco.
-- Foco visible: anillo de 3 px `#5B2BB5` (7.62:1 sobre el fondo, 8.54:1 sobre blanco), offset 2 px, en botones, campos, filas y enlaces.
+- Borde de control a 3:1 como mínimo. `#B7B0C4` da 9.55:1 sobre `#0B0612`.
+- Foco visible: anillo de 3 px `#A46CFB` (5.98:1 sobre el fondo), offset 2 px, en botones, campos, filas y enlaces.
 - Área táctil mínima: 44 × 44 px.
 - El estado no depende solo del color: hay palabra e icono. La hora de una tarea vencida se repite en color vencida y en la insignia.
 - El aviso de conexión usa `role="alert"`. El de éxito usa `role="status"`.
 - La primera vez que entra, el estudiante puede cambiar la contraseña sin leer un texto de 12 px: la ayuda va a 14 px.
 
 ## 8. Reglas para el agente
+
+Antes de cualquier tarea visual, el agente lee este archivo y usa solo los tokens de la sección 5.
 
 Al construir la interfaz, el agente **debe**:
 
@@ -205,7 +208,7 @@ El agente **no debe**:
 - Animar un pulso en lo próximo a vencer, ni mover tarjetas al aparecer.
 - Esconder el texto de una insignia y dejar solo el color.
 - Instalar una librería de componentes o un kit visual para «resolver» estos tokens.
-- Copiar el brandboard del sitio público del evento.
+- Inventar una paleta distinta de la sección 5. Esa paleta es la del brandboard Señal Neón.
 - Inventar un sexto estado para «completada con retraso»: es el texto de R12 sobre la insignia Completada.
 - Mostrarle a un estudiante el tablero general ni las tareas de otra persona.
 
@@ -214,13 +217,13 @@ El agente **no debe**:
 | Id | Criterio | Cómo se comprueba |
 | --- | --- | --- |
 | D-01 | Los colores de la interfaz son los tokens de la sección 5.1. | Se buscan hexadecimales en la pantalla y todos aparecen en esa tabla. |
-| D-02 | La única familia es Sora. Título 28/34, sección 20/26, cuerpo 16/24, pequeño 14/20. | Se inspecciona el estilo computado de un título, una tarjeta, un cuerpo y una meta. |
+| D-02 | El cuerpo es Sora. El nombre «Turno de piso» es Big Shoulders Display. Título 28/34, sección 20/26, cuerpo 16/24, pequeño 14/20. | Se inspecciona el estilo computado del nombre, un título, una tarjeta y una meta. |
 | D-03 | Cada estado de tarea usa su insignia con icono y el nombre del PRD. | Se abre una pendiente, una próxima a vencer, una vencida, una completada y una por reasignar. |
 | D-04 | Por reasignar no reemplaza al estado de tiempo. | Una tarea sin responsable y vencida muestra las dos insignias. |
 | D-05 | La tarjeta no rellena el fondo con el color del estado. El color está en la insignia y en el borde izquierdo de 4 px. | Se mira el fondo computado de la tarjeta: es `--color-superficie`. |
 | D-06 | Un checklist a medias muestra pasos marcados (nombre y hora), pasos sin marcar y el texto «n de m pasos». | Se usa la tarea «Abrir la sala de pitch», 2 de 3. |
 | D-07 | La fila de checklist y los botones miden al menos 44 px de alto. | Se mide la caja del control. |
-| D-08 | El botón primario es acento con texto blanco. El de peligro usa el color vencida en texto y borde, sobre superficie. | Se comparan Confirmar tarea y Eliminar cuenta. |
+| D-08 | El botón primario es acento con texto tinta `#0B0612`. El de peligro usa el color vencida en texto y borde, sobre superficie. | Se comparan Confirmar tarea y Quitar paso. |
 | D-09 | Un campo con error tiene mensaje en `--color-vencida`, no solo el borde. | Se envía una tarea sin hora límite. |
 | D-10 | El aviso de sin conexión trae icono y dice que el cambio no se guardó. | Se corta la conexión y se marca un paso. |
 | D-11 | El indicador del tablero tiene número y nombre del grupo. El cero dice «Ninguna» más el nombre. | Se mira el grupo con cero y el grupo de vencidas. |
