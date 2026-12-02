@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turno de piso · Staff del Interact2Hack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="prototipo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="barra">
+  <div class="barra-marca">
+    <p class="sobretitulo">Staff del Interact2Hack</p>
+    <p class="marca">Turno de piso</p>
+    <p class="suave pequeno" id="reloj"></p>
+  </div>
+  <div class="barra-controles">
+    <div class="perfil" id="perfiles" role="group" aria-label="Perfil del prototipo"></div>
+    <label class="wifi">
+      <input type="checkbox" id="sin-wifi">
+      <span>Simular sin wifi</span>
+    </label>
+  </div>
+</header>
+<main id="contenido"></main>
+<footer class="pie suave pequeno">
+  <p>Prototipo sin inicio de sesión. La hora está fija en el sábado 18 de abril de 2027, 08:10, hora de Quito, para que se vean los estados del evento.</p>
+</footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pendiente" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-proxima" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4h10M7 20h12M8 4c0 4 8 4 8 8s-8 4-8 8M16 4c0 4-8 4-8 8s8 4 8 8"/></g></symbol>
+  <symbol id="i-vencida" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></symbol>
+  <symbol id="i-completada" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reasignar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="3"/><path d="M4 19c1-3 3.2-4.5 6-4.5M17 11v6M14 14h6"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<script src="prototipo.js"></script>
+</body>
+</html>
