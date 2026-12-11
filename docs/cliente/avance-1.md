@@ -2,9 +2,14 @@
 
 **Proyecto:** herramienta para organizar al staff del Interact2Hack
 **Integrantes:** Mateo Sarango y Esteban Caviedes
-**Actualizado:** 24 de noviembre de 2026
+**Actualizado:** 10 de diciembre de 2026
 
-Este documento es el del Avance 1, completado para el Avance 2. La columna «Respuesta del cliente» del archivo original llegó vacía: no hay una cita textual de la sesión que contradiga o confirme cada supuesto. Para no dejar el producto ambiguo, el equipo **adopta el supuesto** como decisión de trabajo y lo marca `[SUPUESTO]`, pendiente de validar con el cliente en el Avance 3. Si la sesión dijo otra cosa, se cambia aquí primero y después en el PRD.
+Este documento es el del Avance 1. La columna «Respuesta del cliente» del archivo original llegó vacía y sigue sin una cita textual. El 10 de diciembre de 2026 el docente indicó que las respuestas sí se dieron en clase, y dio dos ejemplos. Esos dos se registran abajo. El resto no se inventa: donde no hay cita, el equipo mantiene el supuesto y lo marca `[SUPUESTO]`.
+
+## Corrección del 10 de diciembre
+
+- El cliente pidió cinco estados, incluido «en ejecución». No mencionó «por reasignar». Ese nombre deja de ser un estado. Si una tarea no tiene responsables, el tablero dice «Sin responsables».
+- El cliente pidió respetar la identidad del Interact2Hack. La interfaz usa la paleta Señal Neón. El tema claro queda descartado.
 
 ## 1. Lo que entendimos
 
@@ -26,7 +31,7 @@ Esa comprensión no es un supuesto: es el encargo. Las reglas que salen de aquí
 
 **Respuesta del cliente.** No consta en el documento de la sesión.
 
-**Estado.** Adoptado, pendiente de validar. Decisión de trabajo: si no queda ningún responsable y la tarea no está completada, queda marcada para reasignar. El nombre de quien marcó cada paso se conserva. Si quedan otros responsables, la tarea sigue con ellos (`S-06`, `S-15`).
+**Estado.** El historial conserva el nombre. «Por reasignar» no es un estado: el 10 de diciembre el docente informó que el cliente no lo pidió. Si no queda ningún responsable, se lee «Sin responsables» y el estado sigue siendo el de R10. Si quedan otros, la tarea sigue con ellos (`S-06`, `S-15`).
 
 ### P-02 · Acceso · Alta
 
@@ -144,9 +149,9 @@ Esa comprensión no es un supuesto: es el encargo. Las reglas que salen de aquí
 
 **Supuesto original.** Proponemos una identidad propia inspirada en el evento.
 
-**Respuesta del cliente.** No consta en el documento de la sesión.
+**Respuesta del cliente.** No hay cita en el archivo. El 10 de diciembre de 2026 el docente indicó que en la sesión el cliente pidió respetar la identidad del Interact2Hack.
 
-**Estado.** Adoptado, pendiente de validar (`S-08`). El tablero «Señal Neón» y las fuentes Big Shoulders Display y Sora pertenecen al brief del sitio oficial 2027 (Desarrollo Web 1). Esta herramienta no los copia enteros: se inspira en el evento y define su propio sistema en `DESIGN.md`.
+**Estado.** Adoptado. La interfaz usa la paleta Señal Neón (`S-08`). Ya no es un supuesto del equipo.
 
 ### P-12 · Alcance · Media
 

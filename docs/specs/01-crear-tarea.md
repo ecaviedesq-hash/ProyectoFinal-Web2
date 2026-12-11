@@ -13,7 +13,7 @@ R4 pide título, hora límite de Quito y al menos un paso. Permite cero responsa
 
 R7 permite corregir la tarea mientras no esté completada, sin editar un paso ya marcado.
 
-R14 muestra por reasignar junto al estado de tiempo cuando no hay responsables.
+R14 ya no muestra «por reasignar». Si no hay responsables, el tablero dice «Sin responsables» y el estado es el de R10.
 
 ## Criterios
 
@@ -27,7 +27,7 @@ ENTONCES no se crea la tarea y se lee qué campo falta.
 
 DADO una tarea sin responsables
 CUANDO se guarda
-ENTONCES muestra su estado de tiempo y también Por reasignar.
+ENTONCES muestra su estado y el texto «Sin responsables». No hay una insignia «Por reasignar».
 
 ## Pantallas
 

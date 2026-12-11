@@ -18,7 +18,7 @@ ENTONCES la tarea no se crea y el formulario dice qué falta.
 
 DADO que no elijo responsables
 CUANDO guardo la tarea
-ENTONCES queda por reasignar, además de su estado de tiempo.
+ENTONCES queda en su estado y se lee «Sin responsables».
 
 DADO que una tarea no está completada
 CUANDO agrego un paso o cambio responsables

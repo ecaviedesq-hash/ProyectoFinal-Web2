@@ -12,13 +12,24 @@ node server.js
 
 Abrir http://127.0.0.1:8777/
 
-El reloj de la demo está fijo en el sábado 18 de abril de 2027, 08:10, hora de Quito. No pide usuario ni contraseña: arriba se elige Administrador o un estudiante.
+La hora es la de Quito. Hay que entrar con una cuenta. Los datos quedan en `data/evento.json`, que no se sube al repositorio.
+
+Cuentas de la demostración, dichas en persona como pide el producto:
+
+| Nombre | Contraseña |
+| --- | --- |
+| Administrador | turno-admin |
+| Camila Ruiz | camila-2027 |
+| Diego Mora | diego-2027 |
+| Mateo Lema | mateo-2027 |
+| Andrés Vela | andres-2027 |
+| Sofía Navarro | sofia-2027 |
 
 ## Recorrido para la presentación
 
-1. Como administrador, Nueva tarea. Título, lugar, fecha, hora, uno o varios responsables y los pasos.
-2. Cambiar al estudiante asignado. Abrir la tarea, marcar los pasos y confirmar.
-3. Volver al administrador. El tablero muestra próximas, vencidas y completadas, en ese orden de atención.
+1. Entrar como Administrador. Crear una tarea con lugar, fecha, hora, responsables y pasos, o crear una cuenta de staff.
+2. Salir y entrar con el estudiante asignado. Abrir la tarea, marcar los pasos y confirmar.
+3. Volver al administrador. El tablero muestra vencidas, próximas, en ejecución, pendientes y completadas.
 
 ## Documentos
 

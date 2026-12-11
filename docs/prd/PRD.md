@@ -1,6 +1,6 @@
 # PRD · Staff del Interact2Hack
 
-**Versión:** 1.0 · **Fecha:** 24 de noviembre de 2026 · **Equipo:** Mateo Sarango y Esteban Caviedes
+**Versión:** 1.1 · **Fecha:** 10 de diciembre de 2026 · **Equipo:** Mateo Sarango y Esteban Caviedes
 **Fuente:** comprensión del encargo y decisiones de trabajo del Avance 1 (`docs/cliente/avance-1.md`)
 
 Este documento describe **qué** debe hacer la herramienta de organización de staff y **qué no**. No describe cómo se construye: tecnologías, datos y pantallas se deciden en las specs. El sistema de diseño vive en `DESIGN.md`.
@@ -31,7 +31,7 @@ Todos entran con usuario y contraseña. No hay registro: las cuentas las crea un
 | Saber quién hizo qué | En una tarea se ve qué paso marcó cada persona, a qué hora, y quién la confirmó, sin abrir un chat ni una hoja de cálculo. |
 | Detectar a tiempo lo que se atrasa | En el tablero, lo que está sin responsable y lo vencido aparece antes que lo demás, y lo que entra en los últimos 30 minutos se ve como próxima a vencer. |
 | Que el staff trabaje desde el celular | Un estudiante marca un paso y confirma una tarea desde el teléfono, sin pedirle al administrador que lo anote. |
-| No perder el historial si alguien se va | Al eliminar a un estudiante, los pasos que marcó siguen mostrando su nombre. Si la tarea quedó sin nadie y no está completada, aparece para reasignar. |
+| No perder el historial si alguien se va | Al eliminar a un estudiante, los pasos que marcó siguen mostrando su nombre. Si la tarea quedó sin nadie, el tablero dice «Sin responsables» y conserva su estado. |
 
 ## 4. Alcance (MoSCoW)
 
@@ -65,14 +65,14 @@ Todos entran con usuario y contraseña. No hay registro: las cuentas las crea un
 | R6 | Un administrador también puede marcar o desmarcar pasos de una tarea no completada. Queda registrado con su nombre `[SUPUESTO S-09]`. |
 | R7 | Mientras la tarea no esté completada, el administrador puede cambiar el título, la hora límite y los responsables. Puede agregar pasos, y puede editar o quitar solo pasos que nadie ha marcado. Un paso ya marcado conserva su texto, quién lo marcó y a qué hora: no se edita ni se elimina `[SUPUESTO S-04]` `[SUPUESTO S-13]`. |
 | R8 | La tarea se puede confirmar solo cuando **todos** los pasos vigentes están marcados. La confirma cualquiera de sus responsables. Se guarda quién confirmó y la hora real. Hay una sola confirmación por tarea, no una por persona `[SUPUESTO S-01]` `[SUPUESTO S-02]`. |
-| R9 | Solo un administrador puede reabrir una tarea confirmada. Al reabrirla, los pasos siguen como estaban y la tarea vuelve al estado que le toque por la hora límite y por sus responsables. |
-| R10 | Una tarea no completada está en uno de estos estados de tiempo. **Pendiente:** falta más de 30 minutos para la hora límite. **Próxima a vencer:** faltan 30 minutos o menos y esa hora todavía no llega. **Vencida:** la hora límite ya pasó. **Completada:** un responsable la confirmó (R8). En el instante de la hora límite deja de ser próxima a vencer y pasa a vencida. |
+| R9 | Solo un administrador puede reabrir una tarea confirmada. Al reabrirla, los pasos siguen como estaban y la tarea vuelve al estado que le toque por la hora límite y por si ya hay pasos marcados. |
+| R10 | Hay cinco estados. **Pendiente:** no hay ningún paso marcado y falta más de 30 minutos. **En ejecución:** hay al menos un paso marcado, falta más de 30 minutos y no está confirmada. **Próxima a vencer:** faltan 30 minutos o menos y esa hora todavía no llega. **Vencida:** la hora límite ya pasó y no está confirmada. **Completada:** un responsable la confirmó (R8). En el instante de la hora límite deja de ser próxima a vencer y pasa a vencida. «Por reasignar» no es un estado. |
 | R11 | El umbral de «próxima a vencer» es fijo: **30 minutos** para todas las tareas. El administrador no lo cambia por tarea. |
 | R12 | Una tarea vencida no se bloquea: se pueden seguir marcando pasos y se puede confirmar. La hora que se guarda es la hora real. Si esa hora es posterior a la límite, la tarea queda **completada** y además muestra el texto «completada después de la hora límite». Eso no es un estado nuevo. |
-| R13 | Si se quita o se elimina a un responsable y quedan otros, la tarea sigue con los que quedan `[SUPUESTO S-06]`. Si no queda ninguno y la tarea no está completada, queda **por reasignar**. El historial de cada paso conserva el nombre de quien lo marcó, aunque esa persona ya no tenga cuenta. |
-| R14 | «Por reasignar» se muestra **junto** al estado de tiempo (pendiente, próxima a vencer o vencida). No lo reemplaza `[SUPUESTO S-07]`. Una tarea completada no pasa a por reasignar: sigue completada y conserva los nombres `[SUPUESTO S-15]`. |
+| R13 | Si se quita o se elimina a un responsable y quedan otros, la tarea sigue con los que quedan `[SUPUESTO S-06]`. Si no queda ninguno, el tablero dice «Sin responsables». Eso no cambia el estado de R10. El historial de cada paso conserva el nombre de quien lo marcó, aunque esa persona ya no tenga cuenta. |
+| R14 | Una tarea completada sigue completada y conserva los nombres, aunque después se quite a un responsable `[SUPUESTO S-15]`. No existe un estado «por reasignar». |
 | R15 | Un estudiante solo ve las tareas en las que es responsable, incluidas las ya completadas del evento en curso. No ve el tablero general ni las tareas ajenas. |
-| R16 | El tablero del administrador muestra todas las tareas. El orden es: por reasignar, después vencidas, después próximas a vencer, después pendientes, después completadas. En cada tarea se ven el título, la hora límite, los responsables y el estado. |
+| R16 | El tablero del administrador muestra todas las tareas. El orden es: vencidas, después próximas a vencer, después en ejecución, después pendientes, después completadas. En cada tarea se ven el título, la hora límite, los responsables y el estado. Si no hay responsables, se lee «Sin responsables». |
 | R17 | Si no hay conexión al marcar, desmarcar, confirmar o guardar, la herramienta muestra un aviso y **no guarda** ese cambio. La pantalla vuelve al último dato que sí se guardó. No se acumulan cambios para enviarlos después. |
 | R18 | Puede haber más de un administrador. Todos tienen los mismos permisos `[SUPUESTO S-12]`. |
 | R19 | Esta versión no envía avisos cuando se asigna una tarea ni cuando está próxima a vencer. |
@@ -84,11 +84,11 @@ Todos entran con usuario y contraseña. No hay registro: las cuentas las crea un
 | E1 | Acceso y cuentas | Entrada con los dos perfiles, alta de cuentas, contraseña temporal, restablecimiento y eliminación de un estudiante sin borrar el historial de lo que marcó (R1, R2, R3, R13, R18). | Must |
 | E2 | Tareas y checklist | El administrador arma tareas con pasos, hora límite y uno o varios responsables, y puede corregirlas sin perder lo ya marcado (R4, R7, R14). | Must |
 | E3 | Ejecución del staff | El estudiante, desde el celular, marca pasos en cualquier orden sobre el checklist compartido y confirma la tarea cuando no queda ninguno; el administrador es el único que reabre (R5, R6, R8, R9, R12, R15, R17). | Must |
-| E4 | Tablero de cumplimiento | El administrador ve primero lo que está sin responsable o atrasado, y distingue pendiente, próxima a vencer, vencida y completada (R10, R11, R16, R19). | Must |
+| E4 | Tablero de cumplimiento | El administrador ve primero lo atrasado y distingue pendiente, en ejecución, próxima a vencer, vencida y completada (R10, R11, R16, R19). | Must |
 
 ## 8. Supuestos y puntos abiertos
 
-La columna de respuesta del cliente en el Avance 1 llegó vacía. Cada supuesto de abajo es una decisión del equipo para que la regla no quede ambigua. Todos están pendientes de validar en el Avance 3.
+La columna escrita de la sesión llegó vacía. El 10 de diciembre de 2026 el docente indicó que las respuestas se dieron en clase y nombró dos: cinco estados, incluido «en ejecución», y respetar la identidad del Interact2Hack. Esas dos dejan de ser supuestos. El resto sigue `[SUPUESTO]` porque no hay cita en el archivo y no se inventa.
 
 | Id | Supuesto | Por qué lo decidimos así | Estado |
 | --- | --- | --- | --- |
@@ -98,15 +98,15 @@ La columna de respuesta del cliente en el Avance 1 llegó vacía. Cada supuesto 
 | S-04 | Un paso ya marcado no se edita ni se elimina (R7). | P-04 pide conservar lo completado. Cambiar el texto dejaría un nombre asociado a un paso distinto. | `[SUPUESTO]` · validar en el Avance 3 |
 | S-05 | La contraseña temporal se reemplaza al primer ingreso y se dice en persona (R2). | P-02 la llama temporal, y P-12 impide avisarla por correo o mensaje. | `[SUPUESTO]` · validar en el Avance 3 |
 | S-06 | Quitar a uno de varios responsables no deja la tarea sin nadie (R13). | P-01 habla de la tarea que se queda sola. Si queda alguien, el trabajo sigue. | `[SUPUESTO]` · validar en el Avance 3 |
-| S-07 | «Por reasignar» se muestra además del estado de tiempo, no en su lugar (R14). | Si lo tapara, el administrador no vería que además ya venció. | `[SUPUESTO]` · validar en el Avance 3 |
-| S-08 | La identidad visual la propone el equipo, inspirada en el evento, sin copiar el sitio público. | P-11 dejó la marca al equipo. El tablero «Señal Neón» es del sitio oficial 2027, que es otro producto. | `[SUPUESTO]` · validar en el Avance 3 |
+| S-07 | «Por reasignar» no es un estado. Los cinco son pendiente, en ejecución, próxima a vencer, vencida y completada (R10). | El docente informó que en clase el cliente pidió esos cinco, incluido «en ejecución», y no mencionó «por reasignar». | Respuesta de la sesión, según el docente · 10 dic 2026 |
+| S-08 | La interfaz usa la identidad Señal Neón del Interact2Hack. | El docente informó que el cliente pidió respetar esa identidad. El tema claro queda como dirección descartada. | Respuesta de la sesión, según el docente · 10 dic 2026 |
 | S-09 | Un administrador puede marcar y desmarcar pasos, a su nombre (R6). | Está en la mesa de staff. Si un estudiante no puede entrar, el paso no se queda bloqueado, y el historial no miente. | `[SUPUESTO]` · validar en el Avance 3 |
 | S-10 | Toda tarea tiene día y hora límite (R4). | Sin ese momento, «próxima a vencer» y «vencida» no se pueden decidir. | `[SUPUESTO]` · validar en el Avance 3 |
 | S-11 | La hora límite usa la hora de Quito (R4). | El evento es presencial en la USFQ, en Cumbayá. | `[SUPUESTO]` · validar en el Avance 3 |
 | S-12 | Puede haber varios administradores con los mismos permisos (R18). | La mesa de staff no es una sola persona durante todo el día. | `[SUPUESTO]` · validar en el Avance 3 |
 | S-13 | Mientras la tarea no esté completada se pueden cambiar título, hora límite y responsables (R7). | P-04 ya permite tocar el checklist. La ficha de la tarea sigue la misma regla. | `[SUPUESTO]` · validar en el Avance 3 |
-| S-14 | Se puede crear una tarea todavía sin responsables (R4, R13). | Por la mañana el administrador arma la lista antes de saber quién llegó. Esa tarea queda por reasignar. | `[SUPUESTO]` · validar en el Avance 3 |
-| S-15 | Una tarea completada no pasa a por reasignar (R14). | El cumplimiento ya quedó. Quitar la cuenta después no reabre el trabajo. | `[SUPUESTO]` · validar en el Avance 3 |
+| S-14 | Se puede crear una tarea todavía sin responsables (R4, R13). | Por la mañana el administrador arma la lista antes de saber quién llegó. En el tablero se lee «Sin responsables». | `[SUPUESTO]` · validar con el cliente |
+| S-15 | Una tarea completada sigue completada si después se quita un responsable (R14). | El cumplimiento ya quedó. Quitar la cuenta después no reabre el trabajo. | `[SUPUESTO]` · validar con el cliente |
 
 **Puntos abiertos:**
 
@@ -129,7 +129,7 @@ El registro de huecos que se aceptaron o se rechazaron al revisar este PRD está
 | R7 | P-04, S-04 y S-13 |
 | R8 | Comprensión del encargo («confirma la tarea al terminar»), S-01 y S-02 |
 | R9 | P-07 |
-| R10 | Comprensión del encargo (pendiente, próxima a vencer, cumplida) y P-09 |
+| R10 | Sesión en clase, según el docente el 10 de diciembre de 2026: cinco estados, incluido «en ejecución». También P-09 |
 | R11 | P-08 |
 | R12 | P-09 |
 | R13 | P-01 y S-06 |

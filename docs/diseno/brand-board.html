@@ -23,7 +23,7 @@
   --color-proxima: #5CF000; --color-proxima-fondo: #143006;
   --color-vencida: #FFD2CC; --color-vencida-fondo: #4A1820;
   --color-completada: #C8FFD4; --color-completada-fondo: #123222;
-  --color-reasignar: #FFE0B0; --color-reasignar-fondo: #3A2810;
+  --color-ejecucion: #FFE0B0; --color-ejecucion-fondo: #3A2810;
   --fuente-texto: "Sora", system-ui, sans-serif;
   --espacio-1: 4px; --espacio-2: 8px; --espacio-3: 12px; --espacio-4: 16px;
   --espacio-5: 24px; --espacio-6: 32px; --espacio-7: 48px; --espacio-8: 64px;
@@ -93,7 +93,7 @@ code, .codigo { font-family: var(--fuente-texto); font-size: 14px; line-height: 
 .e-proxima { color: var(--color-proxima); background: var(--color-proxima-fondo); }
 .e-vencida { color: var(--color-vencida); background: var(--color-vencida-fondo); }
 .e-completada { color: var(--color-completada); background: var(--color-completada-fondo); }
-.e-reasignar { color: var(--color-reasignar); background: var(--color-reasignar-fondo); }
+.e-ejecucion { color: var(--color-ejecucion); background: var(--color-ejecucion-fondo); }
 .insignias { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
 
 .telefono { max-width: 390px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-4); display: flex; flex-direction: column; gap: var(--espacio-3); }
@@ -113,7 +113,7 @@ code, .codigo { font-family: var(--fuente-texto); font-size: 14px; line-height: 
 .indicador .numero { font-size: 28px; line-height: 34px; font-weight: 700; }
 .indicador.vencidas .numero, .indicador.vencidas .etiqueta-estado { color: var(--color-vencida); }
 .indicador.proximas .numero, .indicador.proximas .etiqueta-estado { color: var(--color-proxima); }
-.indicador.reasignar .numero, .indicador.reasignar .etiqueta-estado { color: var(--color-reasignar); }
+.indicador.ejecucion .numero, .indicador.ejecucion .etiqueta-estado { color: var(--color-ejecucion); }
 .indicador.pendientes .numero, .indicador.pendientes .etiqueta-estado { color: var(--color-pendiente); }
 .indicador.completadas .numero, .indicador.completadas .etiqueta-estado { color: var(--color-completada); }
 
@@ -141,7 +141,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
   <symbol id="i-proxima" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4h10M7 20h10M8 4c0 4 8 4 8 8s-8 4-8 8M16 4c0 4-8 4-8 8s8 4 8 8"/></g></symbol>
   <symbol id="i-vencida" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></symbol>
   <symbol id="i-completada" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-reasignar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="3"/><path d="M4 19c1-3 3.2-4.5 6-4.5M17 11v6M14 14h6"/></g></symbol>
+  <symbol id="i-ejecucion" viewBox="0 0 24 24"><path d="M6 16V12M12 16V8M18 16V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></g></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -167,7 +167,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
           <li>El morado es la acción, no un estado.</li>
           <li>Cada estado lleva palabra e icono.</li>
           <li>La tarjeta no se rellena del color del estado.</li>
-          <li>Por reasignar se suma al estado de tiempo.</li>
+          <li>En ejecución es un estado. «Sin responsables» es texto.</li>
           <li>Sin pulso y sin emoji.</li>
         </ol>
       </div>
@@ -196,7 +196,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
       <div class="par e-proxima"><strong>Próxima a vencer</strong><span class="codigo">#5CF000 / #143006</span><br><span class="codigo">9.57:1</span></div>
       <div class="par e-vencida"><strong>Vencida</strong><span class="codigo">#FFD2CC / #4A1820</span><br><span class="codigo">10.63:1</span></div>
       <div class="par e-completada"><strong>Completada</strong><span class="codigo">#C8FFD4 / #123222</span><br><span class="codigo">12.43:1</span></div>
-      <div class="par e-reasignar"><strong>Por reasignar</strong><span class="codigo">#FFE0B0 / #3A2810</span><br><span class="codigo">11.09:1</span></div>
+      <div class="par e-ejecucion"><strong>En ejecución</strong><span class="codigo">#FFE0B0 / #3A2810</span><br><span class="codigo">11.09:1</span></div>
     </div>
   </section>
 
@@ -263,7 +263,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
           <span class="insignia e-proxima"><svg aria-hidden="true"><use href="#i-proxima"/></svg>Próxima a vencer</span>
           <span class="insignia e-vencida"><svg aria-hidden="true"><use href="#i-vencida"/></svg>Vencida</span>
           <span class="insignia e-completada"><svg aria-hidden="true"><use href="#i-completada"/></svg>Completada</span>
-          <span class="insignia e-reasignar"><svg aria-hidden="true"><use href="#i-reasignar"/></svg>Por reasignar</span>
+          <span class="insignia e-ejecucion"><svg aria-hidden="true"><use href="#i-ejecucion"/></svg>En ejecución</span>
         </div>
       </div>
       <div class="panel">
@@ -322,7 +322,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
       <article class="tarjeta vencida">
         <div class="insignias">
           <span class="insignia e-vencida"><svg aria-hidden="true"><use href="#i-vencida"/></svg>Vencida</span>
-          <span class="insignia e-reasignar"><svg aria-hidden="true"><use href="#i-reasignar"/></svg>Por reasignar</span>
+          <span class="insignia e-ejecucion"><svg aria-hidden="true"><use href="#i-ejecucion"/></svg>En ejecución</span>
         </div>
         <p class="titulo">Montar la mesa de registro</p>
         <p class="meta">Hora límite <span class="hora-vencida">18 abr 2027, 07:00</span> · Sin responsables · 1 de 3 pasos</p>
@@ -333,7 +333,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
   <section>
     <h2>Tablero de cumplimiento · escritorio</h2>
     <div class="rejilla r5" style="margin-bottom:var(--espacio-4)">
-      <div class="panel indicador reasignar"><div class="numero">2</div><div class="pequeno etiqueta-estado">Por reasignar</div></div>
+      <div class="panel indicador ejecucion"><div class="numero">2</div><div class="pequeno etiqueta-estado">En ejecución</div></div>
       <div class="panel indicador vencidas"><div class="numero">4</div><div class="pequeno etiqueta-estado">Vencidas</div></div>
       <div class="panel indicador proximas"><div class="numero">3</div><div class="pequeno etiqueta-estado">Próximas a vencer</div></div>
       <div class="panel indicador pendientes"><div class="numero">11</div><div class="pequeno etiqueta-estado">Pendientes</div></div>
@@ -356,7 +356,7 @@ footer { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-5)
             <td><span class="hora-vencida">18 abr, 07:00</span></td>
             <td>
               <span class="insignia e-vencida"><svg aria-hidden="true"><use href="#i-vencida"/></svg>Vencida</span>
-              <span class="insignia e-reasignar"><svg aria-hidden="true"><use href="#i-reasignar"/></svg>Por reasignar</span>
+              <span class="insignia e-ejecucion"><svg aria-hidden="true"><use href="#i-ejecucion"/></svg>En ejecución</span>
             </td>
             <td><button class="boton secundario" type="button">Reasignar</button></td>
           </tr>

@@ -1,7 +1,7 @@
 # Turno de piso
 
 **Sistema de diseño** de la herramienta de organización de staff del Interact2Hack.
-**Versión:** 1.1 · **Fecha:** 2 de diciembre de 2026 · **Equipo:** Mateo Sarango y Esteban Caviedes
+**Versión:** 1.2 · **Fecha:** 10 de diciembre de 2026 · **Equipo:** Mateo Sarango y Esteban Caviedes
 **Manda sobre** el brand board y sobre cualquier boceto de `docs/diseno/direcciones/`. Si algo no coincide, se corrige el tablero, no este archivo.
 
 El producto que viste está en `docs/prd/PRD.md`. Este archivo dice cómo se ve y cómo se comporta la interfaz. No elige framework ni librería de componentes.
@@ -29,13 +29,13 @@ Se eligió la dirección 3 frente a «Señal neón» y «Hoja de llamado». La c
 1. **Fondo noche del brandboard Señal Neón.** El 2 de diciembre el prototipo pasó a la paleta oficial del evento: negro `#050307`, superficie `#0B0612` y acento `#A46CFB`. El fondo claro de la dirección 3 queda como antecedente en `docs/diseno/direcciones/03-turno-de-piso.html`.
 2. **Un solo acento, el morado `#A46CFB`.** Es el color de la acción principal (confirmar, guardar, entrar). No pinta ningún estado de tarea. El texto del botón es tinta `#0B0612`, porque blanco sobre ese morado queda en 3.43:1 y no llega a 4.5:1.
 3. **Sora para la interfaz. Big Shoulders Display solo en el nombre «Turno de piso».** El resto no baja de 14 px.
-4. **Cinco señales de tarea, nunca solo color.** Pendiente, próxima a vencer, vencida, completada y por reasignar. Cada una tiene palabra, icono y un par de color propio. Los nombres son los del PRD (R10, R14).
+4. **Cinco señales de tarea, nunca solo color.** Pendiente, en ejecución, próxima a vencer, vencida y completada. Cada una tiene palabra, icono y un par de color propio. Los nombres son los del PRD (R10).
 5. **La tarjeta no se rellena del color del estado.** El color va en la insignia y en un borde izquierdo de 4 px. El título queda en texto principal (C-04).
-6. **Por reasignar se suma al estado de tiempo.** Una tarea vencida y sin responsable lleva las dos insignias (R14, C-08).
+6. **«Sin responsables» es texto, no un estado.** Una tarea sin responsable lleva el estado que le toca por la hora y por los pasos, y en la columna de personas dice «Sin responsables» (R13).
 7. **La fila del checklist es el control.** Alto mínimo 44 px. El paso marcado dice quién y a qué hora (R5, C-07).
 8. **El botón no es una píldora.** Radio de 6 px, para no confundirlo con la insignia (C-13).
 9. **Sin pulso y sin emoji.** La urgencia es texto. El movimiento dura 120 ms y desaparece si la persona pidió menos movimiento (C-03, C-09, C-14).
-10. **La paleta es la del brandboard Señal Neón** que entregó el equipo el 2 de diciembre. Los nombres, los estados y la estructura siguen siendo los de esta herramienta (P-11, S-08).
+10. **La paleta es la del brandboard Señal Neón.** El 10 de diciembre quedó registrado que el cliente pidió respetar esa identidad (P-11, S-08). El tema claro de la dirección 3 queda descartado.
 
 ## 4. Qué tiene que cubrir
 
@@ -72,7 +72,7 @@ Estados de una tarea. El primer color es el texto y el icono; el segundo es el f
 | `--color-proxima` | `--color-proxima-fondo` | Próxima a vencer | `#5CF000` / `#143006` | 9.57:1 | 13.27:1 sobre superficie |
 | `--color-vencida` | `--color-vencida-fondo` | Vencida | `#FFD2CC` / `#4A1820` | 10.63:1 | 14.63:1 sobre superficie |
 | `--color-completada` | `--color-completada-fondo` | Completada | `#C8FFD4` / `#123222` | 12.43:1 | 17.84:1 sobre superficie |
-| `--color-reasignar` | `--color-reasignar-fondo` | Por reasignar | `#FFE0B0` / `#3A2810` | 11.09:1 | 15.77:1 sobre superficie |
+| `--color-ejecucion` | `--color-ejecucion-fondo` | En ejecución | `#FFE0B0` / `#3A2810` | 11.09:1 | 15.77:1 sobre superficie |
 
 El texto de error del formulario usa `--color-vencida` (14.63:1 sobre superficie). No se crea un rojo nuevo. La lima `#5CF000` es el dato que está por vencer, no un botón.
 
@@ -120,7 +120,7 @@ Siempre muestra, en este orden: insignia o insignias, título, hora límite, res
 | Próxima a vencer | Insignia «Próxima a vencer» y borde de ese color. Ejemplo: Recibir al jurado en la entrada principal, hasta el 18 abr 2027 08:30. |
 | Vencida | Insignia «Vencida». La hora límite también va en color vencida, además de la insignia. Ejemplo: Reponer el agua de la sala de mentores, hora límite 18 abr 2027 07:30. |
 | Completada | Insignia «Completada», más quién confirmó y la hora real. Si fue tarde, el texto «completada después de la hora límite» (R12). Ejemplo: Entregar kits de bienvenida al staff, Andrés Vela, 07:15. |
-| Por reasignar | Segunda insignia «Por reasignar», junto a la de tiempo. Ejemplo: una tarea vencida y sin responsable. |
+| En ejecución | Insignia «En ejecución». Hay al menos un paso marcado, faltan más de 30 minutos y no está confirmada. Ejemplo: Probar el sonido del teatro, 1 de 2 pasos. |
 | Sin tareas | Título y una frase. No es una tarjeta vacía de color. |
 
 En el celular la tarjeta ocupa el ancho útil. No pide scroll horizontal.
@@ -137,7 +137,7 @@ La fila entera recibe el toque o el clic. Desmarcar solo existe si la tarea no e
 
 ### 6.3 Insignia de estado
 
-Píldora con icono SVG y el nombre exacto del estado: Pendiente, Próxima a vencer, Vencida, Completada, Por reasignar. El icono es decorativo si el texto ya está; el texto no se esconde.
+Píldora con icono SVG y el nombre exacto del estado: Pendiente, En ejecución, Próxima a vencer, Vencida, Completada. El icono es decorativo si el texto ya está; el texto no se esconde.
 
 ### 6.4 Formulario
 
@@ -174,7 +174,7 @@ Icono más frase. Borde izquierdo de 4 px. No sustituye a la insignia de la tare
 
 Un número en 28 px y, debajo, el nombre del grupo. El número usa el color de ese estado y las palabras también: no es un recuadro de color solo.
 
-El orden de lectura sigue a R16: por reasignar, vencidas, próximas a vencer, pendientes, completadas. Si el número es 0, el texto dice «Ninguna» más el nombre («Ninguna vencida»), para que el cero no dependa del color.
+El orden de lectura sigue a R16: vencidas, próximas a vencer, en ejecución, pendientes, completadas. Si el número es 0, el texto dice «Ninguna» más el nombre («Ninguna vencida»), para que el cero no dependa del color.
 
 ## 7. Accesibilidad
 
@@ -192,7 +192,7 @@ Antes de cualquier tarea visual, el agente lee este archivo y usa solo los token
 
 Al construir la interfaz, el agente **debe**:
 
-- Usar los nombres de estado del PRD, escritos igual: Pendiente, Próxima a vencer, Vencida, Completada, Por reasignar.
+- Usar los nombres de estado del PRD, escritos igual: Pendiente, En ejecución, Próxima a vencer, Vencida, Completada.
 - Mostrar en cada paso marcado el nombre de la persona y la hora.
 - Mostrar «n de m pasos» cuando el checklist no está vacío.
 - Poner el aviso de sin conexión con la frase de la sección 6.6, no un punto de color.
@@ -218,8 +218,8 @@ El agente **no debe**:
 | --- | --- | --- |
 | D-01 | Los colores de la interfaz son los tokens de la sección 5.1. | Se buscan hexadecimales en la pantalla y todos aparecen en esa tabla. |
 | D-02 | El cuerpo es Sora. El nombre «Turno de piso» es Big Shoulders Display. Título 28/34, sección 20/26, cuerpo 16/24, pequeño 14/20. | Se inspecciona el estilo computado del nombre, un título, una tarjeta y una meta. |
-| D-03 | Cada estado de tarea usa su insignia con icono y el nombre del PRD. | Se abre una pendiente, una próxima a vencer, una vencida, una completada y una por reasignar. |
-| D-04 | Por reasignar no reemplaza al estado de tiempo. | Una tarea sin responsable y vencida muestra las dos insignias. |
+| D-03 | Cada estado de tarea usa su insignia con icono y el nombre del PRD. | Se abre una pendiente, una en ejecución, una próxima a vencer, una vencida y una completada. |
+| D-04 | «Sin responsables» no reemplaza al estado. | Una tarea sin responsable y vencida muestra la insignia Vencida y el texto «Sin responsables». |
 | D-05 | La tarjeta no rellena el fondo con el color del estado. El color está en la insignia y en el borde izquierdo de 4 px. | Se mira el fondo computado de la tarjeta: es `--color-superficie`. |
 | D-06 | Un checklist a medias muestra pasos marcados (nombre y hora), pasos sin marcar y el texto «n de m pasos». | Se usa la tarea «Abrir la sala de pitch», 2 de 3. |
 | D-07 | La fila de checklist y los botones miden al menos 44 px de alto. | Se mide la caja del control. |
@@ -227,7 +227,7 @@ El agente **no debe**:
 | D-09 | Un campo con error tiene mensaje en `--color-vencida`, no solo el borde. | Se envía una tarea sin hora límite. |
 | D-10 | El aviso de sin conexión trae icono y dice que el cambio no se guardó. | Se corta la conexión y se marca un paso. |
 | D-11 | El indicador del tablero tiene número y nombre del grupo. El cero dice «Ninguna» más el nombre. | Se mira el grupo con cero y el grupo de vencidas. |
-| D-12 | El orden visual del tablero es por reasignar, vencidas, próximas, pendientes, completadas. | Se lee la lista de arriba a abajo. |
+| D-12 | El orden visual del tablero es vencidas, próximas, en ejecución, pendientes, completadas. | Se lee la lista de arriba a abajo. |
 | D-13 | El foco se ve como anillo de 3 px en `--color-acento`. | Se recorre con teclado un botón, un campo y una fila. |
 | D-14 | Con menos movimiento, la duración es 0 ms y no hay pulso. | Se activa `prefers-reduced-motion: reduce` y se cambia un estado. |
 | D-15 | A 390 px de ancho, la tarjeta del estudiante no genera scroll horizontal. | Se estrecha el viewport a 390 px y se recorre la lista. |

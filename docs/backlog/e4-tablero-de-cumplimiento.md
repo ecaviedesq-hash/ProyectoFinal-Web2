@@ -4,13 +4,13 @@
 
 ## Historia
 
-Como administrador, quiero ver primero lo que está sin responsable o atrasado, para decidir a quién muevo antes de que el bloque empiece.
+Como administrador, quiero ver primero lo atrasado y lo que ya se está haciendo, para decidir a quién muevo antes de que el bloque empiece.
 
 ## Criterios
 
 DADO que son las 08:10 del sábado 18 de abril de 2027
 CUANDO abro el tablero
-ENTONCES el orden es por reasignar, vencidas, próximas a vencer, pendientes y completadas.
+ENTONCES el orden es vencidas, próximas a vencer, en ejecución, pendientes y completadas.
 
 DADO que faltan 30 minutos o menos
 CUANDO miro esa tarea

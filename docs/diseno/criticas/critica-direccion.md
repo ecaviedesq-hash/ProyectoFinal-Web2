@@ -37,3 +37,17 @@ No se ejecutó `/impeccable init` ni `/impeccable document`. La crítica de abaj
 | C-12 | Copiar los tokens de «Señal Neón» tal cual. | Ese tablero es del sitio oficial, otro producto (S-08). De ahí se toma el morado como acento y la familia Sora, nada más. |
 | C-13 | Botones pastilla, iguales a la insignia. | La insignia es un estado y el botón es una acción. El botón lleva radio de 6 px; la insignia es píldora. |
 | C-14 | Emoji como icono de estado. | Se ve distinto en cada teléfono y no tiene un nombre accesible estable. |
+
+## Revisión del 10 de diciembre de 2026
+
+`/impeccable` sigue sin ejecutarse. Esta revisión la hace el equipo con las mismas preguntas de contraste, estado y jerarquía, después de lo que el docente informó de la sesión.
+
+C-11 y C-12 quedan sin efecto. El cliente pidió respetar la identidad del Interact2Hack, así que el tema claro deja de ser la dirección vigente. C-08 también queda sin efecto: «por reasignar» no es un estado.
+
+| Id | Hallazgo | Qué se hace |
+| --- | --- | --- |
+| C-15 | El cliente pidió la identidad del evento y el tema claro se aleja de ella. | Se acepta Señal Neón: fondo `#050307`, acción `#A46CFB` con texto `#0B0612`, lima `#5CF000` solo para lo próximo a vencer. |
+| C-16 | Hacen falta cinco estados y uno es «en ejecución». | La insignia usa el par ámbar `#FFE0B0` / `#3A2810` (11.09:1). No se inventa un hex nuevo. |
+| C-17 | Una tarea sin responsables se leía como un sexto estado. | Se rechaza. El texto es «Sin responsables» y el estado sigue siendo el de la hora y los pasos. |
+| C-18 | El botón primario en blanco sobre `#A46CFB` queda en 3.43:1. | Se rechaza. El texto del botón sigue en tinta `#0B0612` (5.83:1). |
+| C-19 | Un pulso o un emoji para «en ejecución». | Se rechaza. Sigue valiendo C-09 y C-14: palabra, icono SVG y color. |

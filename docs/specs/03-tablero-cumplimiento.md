@@ -9,21 +9,21 @@ Como administrador, miro el tablero y distingo lo que está por vencer, lo venci
 
 ## Reglas
 
-R10 define pendiente, próxima a vencer, vencida y completada.
+R10 define pendiente, en ejecución, próxima a vencer, vencida y completada.
 
 R11 fija el umbral en 30 minutos para todas.
 
-R14 suma Por reasignar al estado de tiempo.
+R14 no agrega otro estado. «Sin responsables» es texto.
 
-R16 ordena por reasignar, vencidas, próximas, pendientes y completadas, y muestra título, hora, responsables y estado. Esta entrega también muestra el lugar.
+R16 ordena vencidas, próximas, en ejecución, pendientes y completadas, y muestra título, hora, responsables y estado. Esta entrega también muestra el lugar.
 
 R19 no envía avisos.
 
 ## Criterios
 
-DADO el reloj fijo en 18 abr 2027, 08:10
+DADO la hora de Quito
 CUANDO el administrador abre el tablero
-ENTONCES ve indicadores de por reasignar, vencidas, próximas, pendientes y completadas.
+ENTONCES ve indicadores de vencidas, próximas, en ejecución, pendientes y completadas.
 
 DADO «Recibir al jurado» con límite 08:30
 CUANDO se lee su estado
@@ -71,6 +71,6 @@ Resultado el 2 de diciembre: el tablero muestra los cinco grupos, el lugar, la m
 
 ## Revisión adversarial
 
-- Una tarea próxima y sin responsables cuenta en los dos indicadores. Es R14: por reasignar no reemplaza al estado de tiempo.
+- Una tarea sin responsables cuenta en el indicador de su estado. «Sin responsables» es texto, no un sexto grupo.
 - Completada tarde no crea un sexto estado.
 - El orden se calcula con el reloj fijo de la demo, no con el reloj de la laptop, para que la presentación no cambie de estado a mitad de los 7 minutos.

@@ -7,7 +7,7 @@ Equipo: Mateo Sarango y Esteban Caviedes.
 ## Stack
 
 - Prototipo que se demuestra hoy: HTML, CSS y JavaScript, sin framework. Se abre con `node server.js` en http://127.0.0.1:8777/.
-- No hay inicio de sesión real. El selector de perfil es solo para la demostración.
+- Hay inicio de sesión. El administrador crea las cuentas de staff y la contraseña temporal se dice en persona. La sesión vive en una cookie del servidor local.
 - La base prevista es Supabase. Las reglas de acceso están en `supabase/rls.sql`. Todavía no hay un proyecto conectado.
 - En el frontend, si más adelante hay clave, solo va `SUPABASE_ANON_KEY`. La `service_role` no se escribe en el cliente ni se sube al repositorio. `.env.local` está en `.gitignore`.
 
@@ -18,7 +18,7 @@ Leer `DESIGN.md` y usar solo sus tokens. La paleta es la Señal Neón del brandb
 ## Convenciones
 
 - La interfaz y los documentos de producto van en español.
-- Los estados se escriben como el PRD: Pendiente, Próxima a vencer, Vencida, Completada, Por reasignar.
+- Los estados se escriben como el PRD: Pendiente, En ejecución, Próxima a vencer, Vencida, Completada. «Sin responsables» es texto, no un estado.
 - Una tarea completada tarde sigue siendo Completada y agrega el texto «completada después de la hora límite».
 - Lo que el cliente no confirmó se marca `[SUPUESTO]`. No se redacta una cita del cliente que no exista.
 - Una funcionalidad nueva sale de `docs/backlog/`, se escribe en `docs/specs/NN-slug.md` y se integra con un pull request de la rama `spec/NN-slug`.

@@ -67,3 +67,7 @@ Son los tres que, si se quedaban abiertos, hacían que el Avance 3 construyera o
 | Z-06 | Cola offline que se envía al volver el wifi. | El supuesto de P-10 dice que el cambio no se guarda. Una cola lo guardaría en el dispositivo y el estudiante creería que ya quedó. |
 | Z-07 | Reasignar solo la tarea al eliminar la cuenta, eligiendo a otra persona en automático. | P-01 no nombra un reemplazo automático. La tarea queda marcada para que un administrador decida. |
 | Z-08 | Copiar el brandboard «Señal Neón» del sitio oficial como interfaz de esta herramienta. | P-11 deja la identidad al equipo, y ese tablero es de otro producto (S-08). La inspiración se resuelve en `DESIGN.md`, no aquí. |
+
+## Corrección del 10 de diciembre de 2026
+
+El docente informó dos respuestas de la sesión en clase. A-06 deja de valer: «por reasignar» no es un estado, así que no se muestra junto a vencida. A-05 se queda en la parte de los otros responsables; si no queda nadie, el texto es «Sin responsables». Z-08 deja de valer: el cliente pidió respetar la identidad del Interact2Hack, y la interfaz usa Señal Neón. El resto de esta tabla no se reescribe porque esas filas siguen sin cita.
