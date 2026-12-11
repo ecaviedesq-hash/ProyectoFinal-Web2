@@ -17,8 +17,8 @@
   --color-vencida-fondo: #4A1820;
   --color-completada: #C8FFD4;
   --color-completada-fondo: #123222;
-  --color-reasignar: #FFE0B0;
-  --color-reasignar-fondo: #3A2810;
+  --color-ejecucion: #FFE0B0;
+  --color-ejecucion-fondo: #3A2810;
   --fuente-texto: "Sora", system-ui, sans-serif;
   --espacio-1: 4px;
   --espacio-2: 8px;
@@ -200,7 +200,11 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
   color-scheme: dark;
 }
 .campo textarea { min-height: 96px; padding: var(--espacio-3); }
-.campo.error input, .campo.error select { border-color: var(--color-vencida); }
+.campo.error input, .campo.error select, .campo.error textarea { border-color: var(--color-vencida); }
+.observacion textarea { min-height: 72px; }
+.con-nota { display: grid; grid-template-columns: 1fr minmax(180px, 240px); gap: var(--espacio-4); align-items: start; }
+.rejilla-usuarios { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: var(--espacio-4); align-items: start; }
+.entrada { max-width: 420px; }
 .mensaje { font-size: 14px; line-height: 20px; color: var(--color-vencida); margin: 0; }
 
 .insignia {
@@ -219,7 +223,7 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
 .e-proxima { color: var(--color-proxima); background: var(--color-proxima-fondo); }
 .e-vencida { color: var(--color-vencida); background: var(--color-vencida-fondo); }
 .e-completada { color: var(--color-completada); background: var(--color-completada-fondo); }
-.e-reasignar { color: var(--color-reasignar); background: var(--color-reasignar-fondo); }
+.e-ejecucion { color: var(--color-ejecucion); background: var(--color-ejecucion-fondo); }
 .insignias { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
 
 .indicador {
@@ -229,7 +233,7 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
   padding: var(--espacio-4);
 }
 .indicador .numero { font-size: 28px; line-height: 34px; font-weight: 700; }
-.indicador.reasignar .numero, .indicador.reasignar .etiqueta-estado { color: var(--color-reasignar); }
+.indicador.ejecucion .numero, .indicador.ejecucion .etiqueta-estado { color: var(--color-ejecucion); }
 .indicador.vencidas .numero, .indicador.vencidas .etiqueta-estado { color: var(--color-vencida); }
 .indicador.proximas .numero, .indicador.proximas .etiqueta-estado { color: var(--color-proxima); }
 .indicador.pendientes .numero, .indicador.pendientes .etiqueta-estado { color: var(--color-pendiente); }
@@ -242,6 +246,7 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
   border-radius: var(--radio-tarjeta);
   padding: var(--espacio-4);
 }
+.tarjeta.ejecucion { border-left-color: var(--color-ejecucion); }
 .tarjeta.proxima { border-left-color: var(--color-proxima); }
 .tarjeta.vencida { border-left-color: var(--color-vencida); }
 .tarjeta.completada { border-left-color: var(--color-completada); }
@@ -249,7 +254,7 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
 .hora-vencida { color: var(--color-vencida); font-weight: 700; }
 .tarde { display: block; margin-top: var(--espacio-1); font-size: 14px; line-height: 20px; font-weight: 400; color: var(--color-texto); }
 
-.lista-tarjetas { display: flex; flex-direction: column; gap: var(--espacio-3); max-width: 420px; }
+.lista-tarjetas { display: flex; flex-direction: column; gap: var(--espacio-3); max-width: 720px; }
 
 .paso {
   display: flex;
@@ -333,7 +338,7 @@ table {
   border-collapse: collapse;
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  min-width: 760px;
+  min-width: 980px;
 }
 th, td {
   text-align: left;
@@ -359,4 +364,5 @@ tr:last-child td { border-bottom: 0; }
 
 @media (max-width: 640px) {
   .barra, main, .pie { width: min(1100px, calc(100% - 32px)); }
+  .con-nota, .rejilla-usuarios { grid-template-columns: 1fr; }
 }
