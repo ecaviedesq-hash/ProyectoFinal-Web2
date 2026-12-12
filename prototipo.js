@@ -220,8 +220,13 @@ async function guardar(cambio) {
   }
 }
 
+function debeCambiar() {
+  return Boolean(usuario() && usuario().debeCambiarClave);
+}
+
 function ir(vista, tareaId) {
   if (!usuario()) vista = "entrada";
+  if (debeCambiar()) vista = "clave";
   estado.vista = vista;
   estado.tareaId = tareaId || null;
   estado.aviso = vista === "entrada" ? estado.aviso : null;
@@ -253,7 +258,7 @@ function vistaEntrada() {
   return el("section", { class: "panel entrada" },
     bloqueAviso(),
     el("h1", { text: "Entrar" }),
-    el("p", { class: "suave", text: "Usa la cuenta que te dio el administrador. La contraseña se entrega en persona." }),
+    el("p", { class: "suave", text: "Usa el correo de la cuenta. La contraseña se entrega en persona." }),
     el("form", {
       novalidate: true,
       onsubmit: async (e) => {
@@ -276,12 +281,49 @@ function vistaEntrada() {
       }
     },
       el("div", { class: "campo" },
-        el("label", { for: "nombre-sesion", text: "Nombre" }),
-        el("input", { id: "nombre-sesion", name: "nombre", autocomplete: "username" })),
+        el("label", { for: "nombre-sesion", text: "Correo" }),
+        el("input", { id: "nombre-sesion", name: "nombre", type: "email", autocomplete: "username" })),
       el("div", { class: "campo" },
         el("label", { for: "clave-sesion", text: "Contraseña" }),
         el("input", { id: "clave-sesion", name: "clave", type: "password", autocomplete: "current-password" })),
       el("button", { type: "submit", class: "boton primario", text: "Entrar" })));
+}
+
+function vistaClave() {
+  return el("section", { class: "panel entrada" },
+    bloqueAviso(),
+    el("h1", { text: "Nueva contraseña" }),
+    el("p", { class: "suave", text: "La contraseña temporal se reemplaza ahora. Elige una de al menos 8 caracteres." }),
+    el("form", {
+      novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        const datos = new FormData(e.target);
+        const clave = String(datos.get("clave") || "");
+        const repetida = String(datos.get("repetida") || "");
+        if (clave !== repetida) {
+          estado.aviso = { tipo: "error", texto: "Las dos contraseñas tienen que coincidir." };
+          pintar();
+          return;
+        }
+        const resultado = await almacen.cambiarClave(clave);
+        if (!resultado.ok) {
+          estado.aviso = { tipo: "error", texto: resultado.error };
+          pintar();
+          return;
+        }
+        await cargar();
+        estado.aviso = { tipo: "exito", texto: "La contraseña quedó guardada." };
+        ir("lista");
+      }
+    },
+      el("div", { class: "campo" },
+        el("label", { for: "clave-nueva", text: "Contraseña nueva" }),
+        el("input", { id: "clave-nueva", name: "clave", type: "password", autocomplete: "new-password" })),
+      el("div", { class: "campo" },
+        el("label", { for: "clave-repetida", text: "Repetir contraseña" }),
+        el("input", { id: "clave-repetida", name: "repetida", type: "password", autocomplete: "new-password" })),
+      el("button", { type: "submit", class: "boton primario", text: "Guardar contraseña" })));
 }
 
 function pintarReloj() {
@@ -505,6 +547,7 @@ function vistaDetalle() {
           tiempo === "proxima" ? el("div", { style: "margin-top:12px" }, avisoNodo("advertencia", "Faltan menos de 30 minutos para la hora límite.", "status")) : null),
         cajaObservacion(tarea)),
       pasos,
+      esAdmin() && !tarea.confirmada ? formularioEditar(tarea) : null,
       esAdmin() && !tarea.confirmada ? formularioPaso(tarea) : null,
       puedeConfirmar ? el("div", { class: "fila", style: "margin-top:12px" },
         el("button", {
@@ -536,6 +579,59 @@ function vistaDetalle() {
       bloqueHistorial(historial.filter((h) => h.tareaId === tarea.id).slice(0, 6), "Historial de esta tarea")
     )
   );
+}
+
+function formularioEditar(tarea) {
+  const fecha = String(tarea.limite || "").slice(0, 10);
+  const hora = String(tarea.limite || "").slice(11, 16);
+  const marcados = new Set(tarea.responsables);
+  return el("form", {
+    class: "pila",
+    novalidate: true,
+    onsubmit: async (e) => {
+      e.preventDefault();
+      const datos = new FormData(e.target);
+      const titulo = String(datos.get("titulo") || "").trim();
+      const lugar = String(datos.get("lugar") || "");
+      const limite = armarLimite(String(datos.get("fecha") || ""), String(datos.get("hora") || ""));
+      const responsables = datos.getAll("responsables");
+      if (!titulo || !LUGARES.includes(lugar) || !limite) {
+        estado.aviso = { tipo: "error", texto: "La ficha necesita título, lugar y hora límite." };
+        pintar();
+        return;
+      }
+      const ok = await guardar(() => {
+        tarea.titulo = titulo;
+        tarea.lugar = lugar;
+        tarea.limite = limite;
+        tarea.responsables = [...responsables];
+        anotar(tarea.id, "Actualizó la ficha de la tarea.");
+        estado.aviso = { tipo: "exito", texto: `${titulo} quedó actualizada.` };
+      });
+      if (ok) pintar();
+    }
+  },
+    el("h2", { text: "Editar ficha" }),
+    el("div", { class: "campo" },
+      el("label", { for: "titulo-editar", text: "Título" }),
+      el("input", { id: "titulo-editar", name: "titulo", value: tarea.titulo })),
+    el("div", { class: "campo" },
+      el("label", { for: "lugar-editar", text: "Lugar" }),
+      el("select", { id: "lugar-editar", name: "lugar" },
+        LUGARES.map((nombre) => el("option", { value: nombre, selected: tarea.lugar === nombre ? true : null, text: nombre })))),
+    el("div", { class: "fila" },
+      el("div", { class: "campo" },
+        el("label", { for: "fecha-editar", text: "Fecha límite" }),
+        el("input", { id: "fecha-editar", name: "fecha", type: "date", lang: "en-GB", value: fecha })),
+      el("div", { class: "campo" },
+        el("label", { for: "hora-editar", text: "Hora límite" }),
+        el("input", { id: "hora-editar", name: "hora", type: "time", lang: "en-GB", step: "60", value: hora }))),
+    el("fieldset", { class: "checks", style: "border:0;padding:0;margin:0" },
+      el("legend", { class: "pequeno suave", text: "Responsables" }),
+      estudiantes().map((p) => el("label", {},
+        el("input", { type: "checkbox", name: "responsables", value: p.nombre, checked: marcados.has(p.nombre) ? true : null }),
+        p.nombre))),
+    el("button", { type: "submit", class: "boton secundario", text: "Guardar ficha" }));
 }
 
 function formularioPaso(tarea) {
@@ -592,9 +688,40 @@ function vistaUsuarios() {
   if (!esAdmin()) return vistaLista();
   const filas = PERSONAS.map((p) => el("tr", {},
     el("td", { text: p.nombre }),
+    el("td", { text: p.correo || "Sin correo" }),
     el("td", { text: p.rol === "admin" ? "Administrador" : "Staff" }),
-    el("td", { text: "Registrado" }),
-    el("td", { text: p.claveTemporal ? p.claveTemporal : "Ya ingresó" })));
+    el("td", { text: p.claveTemporal ? p.claveTemporal : "Ya ingresó" }),
+    el("td", {}, p.rol === "admin" ? null : el("div", { class: "fila" },
+      el("button", {
+        type: "button", class: "boton secundario", text: "Restablecer",
+        onclick: async () => {
+          const cuerpo = await almacen.restablecer(p.id);
+          if (!cuerpo.ok) {
+            estado.aviso = { tipo: "error", texto: cuerpo.error };
+            pintar();
+            return;
+          }
+          PERSONAS = cuerpo.personas;
+          estado.aviso = { tipo: "exito", texto: `${p.nombre} tiene una contraseña temporal nueva. Díselo en persona: ${cuerpo.persona.claveTemporal}.` };
+          pintar();
+        }
+      }),
+      el("button", {
+        type: "button", class: "boton peligro", text: "Sacar del staff",
+        onclick: async () => {
+          const cuerpo = await almacen.sacar(p.id);
+          if (!cuerpo.ok) {
+            estado.aviso = { tipo: "error", texto: cuerpo.error };
+            pintar();
+            return;
+          }
+          PERSONAS = cuerpo.personas;
+          tareas = cuerpo.tareas;
+          historial = cuerpo.historial;
+          estado.aviso = { tipo: "exito", texto: `${p.nombre} ya no está en el staff. Lo que marcó sigue con su nombre.` };
+          pintar();
+        }
+      })))));
   return el("section", {},
     bloqueAviso(),
     el("div", { class: "encabezado" },
@@ -606,17 +733,25 @@ function vistaUsuarios() {
         el("h2", { text: "Usuarios registrados", style: "margin-bottom:12px" }),
         el("div", { class: "tabla-scroll" },
           el("table", {},
-            el("thead", {}, el("tr", {}, ["Nombre", "Tipo", "Estado", "Contraseña temporal"].map((t) => el("th", { text: t })))),
+            el("thead", {}, el("tr", {}, ["Nombre", "Correo", "Tipo", "Contraseña temporal", ""].map((t) => el("th", { text: t })))),
             el("tbody", {}, filas)))),
       el("form", {
         class: "panel",
         novalidate: true,
         onsubmit: async (e) => {
           e.preventDefault();
-          const nombre = String(new FormData(e.target).get("nombre") || "").trim().replace(/\s+/g, " ");
+          const formulario = new FormData(e.target);
+          const nombre = String(formulario.get("nombre") || "").trim().replace(/\s+/g, " ");
+          const correo = String(formulario.get("correo") || "").trim().toLowerCase();
           if (!nombre) {
             estado.usuarioNuevo = "";
             estado.usuarioError = "Escribe el nombre. Sin él no se puede crear la cuenta.";
+            pintar();
+            return;
+          }
+          if (!correo.includes("@")) {
+            estado.usuarioNuevo = nombre;
+            estado.usuarioError = "Escribe el correo. Sin él no se puede entrar.";
             pintar();
             return;
           }
@@ -625,7 +760,7 @@ function vistaUsuarios() {
             pintar();
             return;
           }
-          const cuerpo = await almacen.crearUsuario(nombre);
+          const cuerpo = await almacen.crearUsuario(nombre, correo);
           if (!cuerpo.ok) {
             estado.usuarioNuevo = nombre;
             estado.usuarioError = cuerpo.error || "No se pudo crear la cuenta.";
@@ -643,6 +778,8 @@ function vistaUsuarios() {
         el("div", { class: `campo${estado.usuarioError ? " error" : ""}` },
           el("label", { for: "nombre-usuario", text: "Nombre" }),
           el("input", { id: "nombre-usuario", name: "nombre", value: estado.usuarioNuevo }),
+          el("label", { for: "correo-usuario", text: "Correo" }),
+          el("input", { id: "correo-usuario", name: "correo", type: "email" }),
           estado.usuarioError ? el("p", { class: "mensaje", text: estado.usuarioError }) : null),
         el("button", { type: "submit", class: "boton primario", text: "Crear cuenta" })))
   );
@@ -760,6 +897,7 @@ function pintar() {
   const main = document.getElementById("contenido");
   const vista = !usuario()
     ? vistaEntrada()
+    : debeCambiar() ? vistaClave()
     : estado.vista === "detalle" ? vistaDetalle()
       : estado.vista === "nueva" ? vistaNueva()
         : estado.vista === "historial" ? vistaHistorial()
@@ -778,6 +916,11 @@ function pintar() {
 function leerHash() {
   if (!usuario()) {
     estado.vista = "entrada";
+    pintar();
+    return;
+  }
+  if (debeCambiar()) {
+    estado.vista = "clave";
     pintar();
     return;
   }

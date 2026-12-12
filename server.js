@@ -3,7 +3,23 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
+function cargarEntorno() {
+  const ruta = path.join(__dirname, ".env.local");
+  if (!fs.existsSync(ruta)) return;
+  for (const linea of fs.readFileSync(ruta, "utf8").split(/\r?\n/)) {
+    const limpia = linea.trim();
+    if (!limpia || limpia.startsWith("#")) continue;
+    const corte = limpia.indexOf("=");
+    if (corte < 1) continue;
+    const clave = limpia.slice(0, corte).trim();
+    if (!process.env[clave]) process.env[clave] = limpia.slice(corte + 1).trim();
+  }
+}
+
+cargarEntorno();
+
 const puerto = Number(process.env.PORT) || 8777;
+const host = "0.0.0.0";
 const raiz = __dirname;
 const archivoDatos = path.join(raiz, "data", "evento.json");
 const sesiones = new Map();
@@ -39,9 +55,17 @@ function hashClave(clave, sal) {
   return crypto.scryptSync(clave, sal, 32).toString("hex");
 }
 
-function cuenta(id, nombre, rol, clave) {
+function cuenta(id, nombre, rol, clave, extra = {}) {
   const sal = crypto.randomBytes(16).toString("hex");
-  return { id, nombre, rol, sal, claveHash: hashClave(clave, sal) };
+  return {
+    id,
+    nombre,
+    rol,
+    sal,
+    claveHash: hashClave(clave, sal),
+    correo: extra.correo || "",
+    debeCambiarClave: Boolean(extra.debeCambiarClave)
+  };
 }
 
 function semilla() {
@@ -164,9 +188,38 @@ function leerDatos() {
     fs.mkdirSync(path.dirname(archivoDatos), { recursive: true });
     const datos = semilla();
     fs.writeFileSync(archivoDatos, JSON.stringify(datos, null, 2));
-    return datos;
+    return asegurarRevision(datos);
   }
-  return JSON.parse(fs.readFileSync(archivoDatos, "utf8"));
+  return asegurarRevision(JSON.parse(fs.readFileSync(archivoDatos, "utf8")));
+}
+
+function asegurarRevision(datos) {
+  const defs = [
+    ["ADMIN_CORREO", "ADMIN_CLAVE", "ADMIN_NOMBRE", "admin", "revision-admin", "Administrador de revisión"],
+    ["STAFF_CORREO", "STAFF_CLAVE", "STAFF_NOMBRE", "estudiante", "revision-staff", "Staff de revisión"]
+  ];
+  let cambio = false;
+  for (const [envCorreo, envClave, envNombre, rol, id, nombreBase] of defs) {
+    const correo = String(process.env[envCorreo] || "").trim().toLowerCase();
+    const clave = String(process.env[envClave] || "");
+    if (!correo || !clave) continue;
+    const nombre = String(process.env[envNombre] || nombreBase).trim();
+    if (!datos.personas.some((p) => (p.correo || "").toLowerCase() === correo)) {
+      datos.personas.push(cuenta(id, nombre, rol, clave, { correo, debeCambiarClave: false }));
+      cambio = true;
+    }
+    if (rol === "estudiante") {
+      for (const tareaId of ["cafe", "sonido"]) {
+        const tarea = datos.tareas.find((t) => t.id === tareaId);
+        if (tarea && !tarea.responsables.includes(nombre)) {
+          tarea.responsables.push(nombre);
+          cambio = true;
+        }
+      }
+    }
+  }
+  if (cambio) escribirDatos(datos);
+  return datos;
 }
 
 function escribirDatos(datos) {
@@ -175,7 +228,13 @@ function escribirDatos(datos) {
 }
 
 function personaPublica(persona, verClave) {
-  const publica = { id: persona.id, nombre: persona.nombre, rol: persona.rol };
+  const publica = {
+    id: persona.id,
+    nombre: persona.nombre,
+    rol: persona.rol,
+    correo: persona.correo || "",
+    debeCambiarClave: Boolean(persona.debeCambiarClave)
+  };
   if (verClave && persona.claveTemporal) publica.claveTemporal = persona.claveTemporal;
   return publica;
 }
@@ -185,8 +244,9 @@ function estadoPublico(datos, usuario) {
     ? datos.tareas
     : datos.tareas.filter((t) => t.responsables.includes(usuario.nombre));
   const ids = new Set(tareas.map((t) => t.id));
+  const personas = usuario.rol === "admin" ? datos.personas : datos.personas.filter((p) => p.id === usuario.id);
   return {
-    personas: datos.personas.map((p) => personaPublica(p, usuario.rol === "admin")),
+    personas: personas.map((p) => personaPublica(p, usuario.rol === "admin")),
     tareas,
     historial: datos.historial.filter((h) => usuario.rol === "admin" || ids.has(h.tareaId))
   };
@@ -305,7 +365,8 @@ async function api(req, res, ruta) {
   if (req.method === "POST" && ruta === "/api/sesion") {
     const cuerpo = await leerCuerpo(req);
     const datos = leerDatos();
-    const persona = datos.personas.find((p) => p.nombre.toLowerCase() === String(cuerpo.nombre || "").trim().toLowerCase());
+    const entrada = String(cuerpo.nombre || cuerpo.correo || "").trim().toLowerCase();
+    const persona = datos.personas.find((p) => p.nombre.toLowerCase() === entrada || (p.correo || "").toLowerCase() === entrada);
     const clave = String(cuerpo.clave || "");
     if (!persona || hashClave(clave, persona.sal) !== persona.claveHash) {
       enviar(res, 401, { error: "El nombre o la contraseña no coinciden." });
@@ -364,12 +425,92 @@ async function api(req, res, ruta) {
       enviar(res, 400, { error: "Esa persona ya está registrada." });
       return;
     }
+    const correo = String(cuerpo.correo || "").trim().toLowerCase();
+    if (!correo.includes("@") || correo.startsWith("@") || correo.endsWith("@")) {
+      enviar(res, 400, { error: "Escribe el correo. Sin él no se puede entrar." });
+      return;
+    }
+    if (datos.personas.some((p) => (p.correo || "").toLowerCase() === correo)) {
+      enviar(res, 400, { error: "Ese correo ya está registrado." });
+      return;
+    }
     const clave = `staff-${crypto.randomInt(1000, 10000)}`;
-    const nueva = cuenta(`u-${Date.now()}`, nombre, "estudiante", clave);
+    const nueva = cuenta(`u-${Date.now()}`, nombre, "estudiante", clave, { correo, debeCambiarClave: true });
     nueva.claveTemporal = clave;
     datos.personas.push(nueva);
     escribirDatos(datos);
     enviar(res, 201, { persona: personaPublica(nueva, true), personas: datos.personas.map((p) => personaPublica(p, true)) });
+    return;
+  }
+
+  if (req.method === "POST" && ruta === "/api/clave") {
+    const cuerpo = await leerCuerpo(req);
+    const nueva = String(cuerpo.clave || "");
+    if (nueva.length < 8) {
+      enviar(res, 400, { error: "La contraseña nueva tiene al menos 8 caracteres." });
+      return;
+    }
+    const datos = leerDatos();
+    const persona = datos.personas.find((p) => p.id === usuario.id);
+    if (!persona.debeCambiarClave && hashClave(String(cuerpo.actual || ""), persona.sal) !== persona.claveHash) {
+      enviar(res, 400, { error: "La contraseña actual no coincide." });
+      return;
+    }
+    persona.sal = crypto.randomBytes(16).toString("hex");
+    persona.claveHash = hashClave(nueva, persona.sal);
+    persona.debeCambiarClave = false;
+    delete persona.claveTemporal;
+    escribirDatos(datos);
+    enviar(res, 200, personaPublica(persona, false));
+    return;
+  }
+
+  if (req.method === "POST" && ruta === "/api/restablecer") {
+    if (usuario.rol !== "admin") {
+      enviar(res, 403, { error: "Solo un administrador restablece la contraseña." });
+      return;
+    }
+    const cuerpo = await leerCuerpo(req);
+    const datos = leerDatos();
+    const persona = datos.personas.find((p) => p.id === cuerpo.id);
+    if (!persona || persona.rol === "admin") {
+      enviar(res, 400, { error: "Elige una cuenta de staff." });
+      return;
+    }
+    const clave = `staff-${crypto.randomInt(1000, 10000)}`;
+    persona.sal = crypto.randomBytes(16).toString("hex");
+    persona.claveHash = hashClave(clave, persona.sal);
+    persona.claveTemporal = clave;
+    persona.debeCambiarClave = true;
+    escribirDatos(datos);
+    enviar(res, 200, { persona: personaPublica(persona, true), personas: datos.personas.map((p) => personaPublica(p, true)) });
+    return;
+  }
+
+  if (req.method === "DELETE" && ruta === "/api/usuarios") {
+    if (usuario.rol !== "admin") {
+      enviar(res, 403, { error: "Solo un administrador saca a alguien del staff." });
+      return;
+    }
+    const cuerpo = await leerCuerpo(req);
+    const datos = leerDatos();
+    const persona = datos.personas.find((p) => p.id === cuerpo.id);
+    if (!persona || persona.rol === "admin") {
+      enviar(res, 400, { error: "Elige una cuenta de staff." });
+      return;
+    }
+    datos.personas = datos.personas.filter((p) => p.id !== persona.id);
+    for (const tarea of datos.tareas) {
+      tarea.responsables = tarea.responsables.filter((nombre) => nombre !== persona.nombre);
+    }
+    datos.historial.unshift({
+      en: isoQuito(Date.now()),
+      quien: usuario.nombre,
+      tareaId: datos.tareas[0] ? datos.tareas[0].id : "mesa",
+      texto: `Sacó a ${persona.nombre} del staff. Lo que marcó sigue con su nombre.`
+    });
+    escribirDatos(datos);
+    enviar(res, 200, estadoPublico(datos, usuario));
     return;
   }
 
@@ -408,7 +549,7 @@ const servidor = http.createServer((req, res) => {
   });
 });
 
-servidor.listen(puerto, "127.0.0.1", () => {
+servidor.listen(puerto, host, () => {
   leerDatos();
   console.log(`http://127.0.0.1:${puerto}/`);
 });

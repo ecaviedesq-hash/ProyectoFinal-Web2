@@ -159,7 +159,13 @@ function escribirLocal(datos) {
 }
 
 function publica(persona, verClave) {
-  const visible = { id: persona.id, nombre: persona.nombre, rol: persona.rol };
+  const visible = {
+    id: persona.id,
+    nombre: persona.nombre,
+    rol: persona.rol,
+    correo: persona.correo || "",
+    debeCambiarClave: Boolean(persona.debeCambiarClave)
+  };
   if (verClave && persona.claveTemporal) visible.claveTemporal = persona.claveTemporal;
   return visible;
 }
@@ -169,8 +175,9 @@ function estadoVisible(datos, persona) {
     ? datos.tareas
     : datos.tareas.filter((t) => t.responsables.includes(persona.nombre));
   const ids = new Set(tareas.map((t) => t.id));
+  const personas = persona.rol === "admin" ? datos.personas : datos.personas.filter((p) => p.id === persona.id);
   return {
-    personas: datos.personas.map((p) => publica(p, persona.rol === "admin")),
+    personas: personas.map((p) => publica(p, persona.rol === "admin")),
     tareas,
     historial: datos.historial.filter((h) => persona.rol === "admin" || ids.has(h.tareaId))
   };
@@ -257,7 +264,8 @@ almacen.sesion = async function sesion() {
 
 almacen.entrar = async function entrar(nombre, clave) {
   if (almacen.modo === "navegador") {
-    const persona = leerLocal().personas.find((p) => p.nombre.toLowerCase() === String(nombre || "").trim().toLowerCase());
+    const entrada = String(nombre || "").trim().toLowerCase();
+    const persona = leerLocal().personas.find((p) => p.nombre.toLowerCase() === entrada || (p.correo || "").toLowerCase() === entrada);
     if (!persona || persona.clave !== String(clave || "")) {
       return { ok: false, error: "El nombre o la contraseña no coinciden." };
     }
@@ -309,32 +317,109 @@ almacen.guardar = async function guardar(tareas, historial) {
   return respuesta.json();
 };
 
-almacen.crearUsuario = async function crearUsuario(nombre) {
+almacen.crearUsuario = async function crearUsuario(nombre, correo) {
   const limpio = String(nombre || "").trim().replace(/\s+/g, " ");
+  const mail = String(correo || "").trim().toLowerCase();
   if (almacen.modo === "navegador") {
     const persona = personaSesion();
     if (!persona || persona.rol !== "admin") return { ok: false, error: "Solo un administrador crea cuentas." };
     if (!limpio) return { ok: false, error: "Escribe el nombre. Sin él no se puede crear la cuenta." };
+    if (!mail.includes("@") || mail.startsWith("@") || mail.endsWith("@")) return { ok: false, error: "Escribe el correo. Sin él no se puede entrar." };
     const datos = leerLocal();
     if (datos.personas.some((p) => p.nombre.toLowerCase() === limpio.toLowerCase())) {
       return { ok: false, error: "Esa persona ya está registrada." };
     }
+    if (datos.personas.some((p) => (p.correo || "").toLowerCase() === mail)) {
+      return { ok: false, error: "Ese correo ya está registrado." };
+    }
     const clave = `staff-${1000 + Math.floor(Math.random() * 9000)}`;
-    const nueva = { id: `u-${Date.now()}`, nombre: limpio, rol: "estudiante", clave, claveTemporal: clave };
+    const nueva = { id: `u-${Date.now()}`, nombre: limpio, rol: "estudiante", correo: mail, clave, claveTemporal: clave, debeCambiarClave: true };
     datos.personas.push(nueva);
     escribirLocal(datos);
-    return {
-      ok: true,
-      persona: publica(nueva, true),
-      personas: datos.personas.map((p) => publica(p, true))
-    };
+    return { ok: true, persona: publica(nueva, true), personas: datos.personas.map((p) => publica(p, true)) };
   }
   const respuesta = await fetch("/api/usuarios", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nombre: limpio })
+    body: JSON.stringify({ nombre: limpio, correo: mail })
   });
   const cuerpo = await respuesta.json().catch(() => ({}));
   if (!respuesta.ok) return { ok: false, error: cuerpo.error || "No se pudo crear la cuenta." };
   return { ok: true, persona: cuerpo.persona, personas: cuerpo.personas };
+};
+
+almacen.cambiarClave = async function cambiarClave(clave, actual) {
+  if (almacen.modo === "navegador") {
+    const persona = personaSesion();
+    if (!persona) return { ok: false, error: "Entra con tu cuenta." };
+    if (String(clave || "").length < 8) return { ok: false, error: "La contraseña nueva tiene al menos 8 caracteres." };
+    if (!persona.debeCambiarClave && persona.clave !== String(actual || "")) return { ok: false, error: "La contraseña actual no coincide." };
+    const datos = leerLocal();
+    const guardada = datos.personas.find((p) => p.id === persona.id);
+    guardada.clave = String(clave);
+    guardada.debeCambiarClave = false;
+    delete guardada.claveTemporal;
+    escribirLocal(datos);
+    return { ok: true, persona: publica(guardada, false) };
+  }
+  const respuesta = await fetch("/api/clave", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clave, actual })
+  });
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) return { ok: false, error: cuerpo.error || "No se pudo cambiar la contraseña." };
+  return { ok: true, persona: cuerpo };
+};
+
+almacen.restablecer = async function restablecer(id) {
+  if (almacen.modo === "navegador") {
+    const admin = personaSesion();
+    if (!admin || admin.rol !== "admin") return { ok: false, error: "Solo un administrador restablece la contraseña." };
+    const datos = leerLocal();
+    const persona = datos.personas.find((p) => p.id === id);
+    if (!persona || persona.rol === "admin") return { ok: false, error: "Elige una cuenta de staff." };
+    const clave = `staff-${1000 + Math.floor(Math.random() * 9000)}`;
+    persona.clave = clave;
+    persona.claveTemporal = clave;
+    persona.debeCambiarClave = true;
+    escribirLocal(datos);
+    return { ok: true, persona: publica(persona, true), personas: datos.personas.map((p) => publica(p, true)) };
+  }
+  const respuesta = await fetch("/api/restablecer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  });
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) return { ok: false, error: cuerpo.error || "No se pudo restablecer." };
+  return { ok: true, persona: cuerpo.persona, personas: cuerpo.personas };
+};
+
+almacen.sacar = async function sacar(id) {
+  if (almacen.modo === "navegador") {
+    const admin = personaSesion();
+    if (!admin || admin.rol !== "admin") return { ok: false, error: "Solo un administrador saca a alguien del staff." };
+    const datos = leerLocal();
+    const persona = datos.personas.find((p) => p.id === id);
+    if (!persona || persona.rol === "admin") return { ok: false, error: "Elige una cuenta de staff." };
+    datos.personas = datos.personas.filter((p) => p.id !== id);
+    for (const tarea of datos.tareas) tarea.responsables = tarea.responsables.filter((nombre) => nombre !== persona.nombre);
+    datos.historial.unshift({
+      en: new Date().toISOString(),
+      quien: admin.nombre,
+      tareaId: datos.tareas[0] ? datos.tareas[0].id : "mesa",
+      texto: `Sacó a ${persona.nombre} del staff. Lo que marcó sigue con su nombre.`
+    });
+    escribirLocal(datos);
+    return { ok: true, ...estadoVisible(datos, admin) };
+  }
+  const respuesta = await fetch("/api/usuarios", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  });
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) return { ok: false, error: cuerpo.error || "No se pudo sacar del staff." };
+  return { ok: true, ...cuerpo };
 };

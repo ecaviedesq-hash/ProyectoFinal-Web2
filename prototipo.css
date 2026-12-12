@@ -204,6 +204,7 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
 .observacion textarea { min-height: 72px; }
 .con-nota { display: grid; grid-template-columns: 1fr minmax(180px, 240px); gap: var(--espacio-4); align-items: start; }
 .rejilla-usuarios { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: var(--espacio-4); align-items: start; }
+.rejilla-usuarios > * { min-width: 0; }
 .entrada { max-width: 420px; }
 .mensaje { font-size: 14px; line-height: 20px; color: var(--color-vencida); margin: 0; }
 
@@ -332,7 +333,7 @@ h2 { font-size: 20px; line-height: 26px; font-weight: 700; margin: 0; }
   .evento { grid-template-columns: 1fr; }
 }
 
-.tabla-scroll { overflow-x: auto; }
+.tabla-scroll { overflow-x: auto; max-width: 100%; }
 table {
   width: 100%;
   border-collapse: collapse;

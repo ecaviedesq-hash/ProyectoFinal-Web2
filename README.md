@@ -2,13 +2,22 @@
 
 Herramienta del staff el día del evento. El administrador prepara las tareas. El estudiante las marca en el celular. El tablero dice qué está por vencer, qué venció y qué ya se hizo.
 
-Equipo: Mateo Sarango y Esteban Caviedes.
+Integrantes: Mateo Sarango y Esteban Caviedes.
 
-La web publicada está en https://ecaviedesq-hash.github.io/ProyectoFinal-Web2/
+## URL de acceso
 
-GitHub Pages no ejecuta `server.js`. En esa dirección la entrada, las tareas y las cuentas viven en el navegador que las abrió. Recargar conserva los datos de ese navegador. Otro celular no ve la misma copia.
+https://attacks-cope-johnston-packets.trycloudflare.com
 
-En la laptop, el mismo código sigue compartiendo una sola copia entre quienes entren a esta máquina:
+Esa dirección apunta al servidor de esta laptop. Sigue abierta mientras estén corriendo `node server.js` y `cloudflared tunnel --url http://127.0.0.1:8777`. Si se vuelve a abrir el túnel, la dirección cambia y hay que actualizar esta línea.
+
+Para dejarla encendida sin la laptop, el blueprint está en `render.yaml`: servicio web Node, comando `node server.js`. En el panel de Render hay que cargar, sin subirlas al repositorio:
+
+- `ADMIN_CORREO` y `ADMIN_CLAVE`
+- `STAFF_CORREO` y `STAFF_CLAVE`
+
+Esas dos cuentas son solo para la revisión. El correo y la contraseña van en D2L, no en este archivo.
+
+En la laptop:
 
 ```
 node server.js
@@ -16,18 +25,9 @@ node server.js
 
 Abrir http://127.0.0.1:8777/
 
-La hora es la de Quito. Hay que entrar con una cuenta. En la laptop los datos quedan en `data/evento.json`, que no se sube al repositorio.
+Hay que copiar `.env.example` a `.env.local` y completar las cuentas de revisión. La hora es la de Quito. En la laptop los datos quedan en `data/evento.json`, que no se sube al repositorio.
 
-Cuentas de la demostración, dichas en persona como pide el producto:
-
-| Nombre | Contraseña |
-| --- | --- |
-| Administrador | turno-admin |
-| Camila Ruiz | camila-2027 |
-| Diego Mora | diego-2027 |
-| Mateo Lema | mateo-2027 |
-| Andrés Vela | andres-2027 |
-| Sofía Navarro | sofia-2027 |
+GitHub Pages, en https://ecaviedesq-hash.github.io/ProyectoFinal-Web2/, no ejecuta el servidor. Cada navegador guarda su propia copia. La entrega usa el servicio Node.
 
 ## Recorrido para la presentación
 
