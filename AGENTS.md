@@ -6,7 +6,7 @@ Equipo: Mateo Sarango y Esteban Caviedes.
 
 ## Stack
 
-- Prototipo que se demuestra hoy: HTML, CSS y JavaScript, sin framework. Se abre con `node server.js` en http://127.0.0.1:8777/.
+- HTML, CSS y JavaScript, sin framework. En la laptop se abre con `node server.js` en http://127.0.0.1:8777/. En GitHub Pages no hay servidor: `almacen.js` guarda la copia en el navegador.
 - Hay inicio de sesión. El administrador crea las cuentas de staff y la contraseña temporal se dice en persona. La sesión vive en una cookie del servidor local.
 - La base prevista es Supabase. Las reglas de acceso están en `supabase/rls.sql`. Todavía no hay un proyecto conectado.
 - En el frontend, si más adelante hay clave, solo va `SUPABASE_ANON_KEY`. La `service_role` no se escribe en el cliente ni se sube al repositorio. `.env.local` está en `.gitignore`.

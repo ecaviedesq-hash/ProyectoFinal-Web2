@@ -4,7 +4,11 @@ Herramienta del staff el día del evento. El administrador prepara las tareas. E
 
 Equipo: Mateo Sarango y Esteban Caviedes.
 
-La demostración es local. No está publicada.
+La web publicada está en https://ecaviedesq-hash.github.io/ProyectoFinal-Web2/
+
+GitHub Pages no ejecuta `server.js`. En esa dirección la entrada, las tareas y las cuentas viven en el navegador que las abrió. Recargar conserva los datos de ese navegador. Otro celular no ve la misma copia.
+
+En la laptop, el mismo código sigue compartiendo una sola copia entre quienes entren a esta máquina:
 
 ```
 node server.js
@@ -12,7 +16,7 @@ node server.js
 
 Abrir http://127.0.0.1:8777/
 
-La hora es la de Quito. Hay que entrar con una cuenta. Los datos quedan en `data/evento.json`, que no se sube al repositorio.
+La hora es la de Quito. Hay que entrar con una cuenta. En la laptop los datos quedan en `data/evento.json`, que no se sube al repositorio.
 
 Cuentas de la demostración, dichas en persona como pide el producto:
 

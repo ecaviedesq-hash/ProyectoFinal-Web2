@@ -66,6 +66,10 @@ function esAdmin() {
   return Boolean(persona && persona.rol === "admin");
 }
 
+function estudiantes() {
+  return PERSONAS.filter((p) => p.rol === "estudiante");
+}
+
 function estadoTiempo(tarea) {
   if (tarea.confirmada) return "completada";
   const falta = new Date(tarea.limite) - Date.now();
@@ -202,13 +206,7 @@ async function guardar(cambio) {
   const copiaHistorial = JSON.stringify(historial);
   cambio();
   try {
-    const respuesta = await fetch("/api/estado", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tareas, historial })
-    });
-    if (!respuesta.ok) throw new Error("no se guardó");
-    const datos = await respuesta.json();
+    const datos = await almacen.guardar(tareas, historial);
     tareas = datos.tareas;
     historial = datos.historial;
     PERSONAS = datos.personas;
@@ -242,7 +240,7 @@ function pintarSesion() {
 }
 
 async function salir() {
-  await fetch("/api/sesion", { method: "DELETE" });
+  await almacen.salir();
   estado.usuarioId = "";
   PERSONAS = [];
   tareas = [];
@@ -266,14 +264,9 @@ function vistaEntrada() {
           return;
         }
         const datos = new FormData(e.target);
-        const respuesta = await fetch("/api/sesion", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre: String(datos.get("nombre") || ""), clave: String(datos.get("clave") || "") })
-        });
-        const cuerpo = await respuesta.json().catch(() => ({}));
-        if (!respuesta.ok) {
-          estado.aviso = { tipo: "error", texto: cuerpo.error || "El nombre o la contraseña no coinciden." };
+        const entrada = await almacen.entrar(String(datos.get("nombre") || ""), String(datos.get("clave") || ""));
+        if (!entrada.ok) {
+          estado.aviso = { tipo: "error", texto: entrada.error };
           pintar();
           return;
         }
@@ -632,13 +625,8 @@ function vistaUsuarios() {
             pintar();
             return;
           }
-          const respuesta = await fetch("/api/usuarios", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nombre })
-          });
-          const cuerpo = await respuesta.json().catch(() => ({}));
-          if (!respuesta.ok) {
+          const cuerpo = await almacen.crearUsuario(nombre);
+          if (!cuerpo.ok) {
             estado.usuarioNuevo = nombre;
             estado.usuarioError = cuerpo.error || "No se pudo crear la cuenta.";
             pintar();
@@ -820,16 +808,13 @@ document.getElementById("sin-wifi").addEventListener("change", (e) => {
 });
 
 async function cargar() {
-  const sesion = await fetch("/api/sesion");
-  if (!sesion.ok) {
+  const yo = await almacen.sesion();
+  if (!yo) {
     estado.usuarioId = "";
     return;
   }
-  const yo = await sesion.json();
   estado.usuarioId = yo.id;
-  const respuesta = await fetch("/api/estado");
-  if (!respuesta.ok) return;
-  const datos = await respuesta.json();
+  const datos = await almacen.leer();
   PERSONAS = datos.personas;
   tareas = datos.tareas;
   historial = datos.historial;
@@ -837,13 +822,22 @@ async function cargar() {
 
 window.addEventListener("hashchange", leerHash);
 window.addEventListener("popstate", leerHash);
-cargar().then(leerHash);
+almacen.preparar().then(() => {
+  if (almacen.modo === "navegador") {
+    const pie = document.querySelector(".pie p");
+    if (pie) pie.textContent = "La hora es la de Quito. En esta web la copia del evento queda guardada en este navegador.";
+  }
+  return cargar();
+}).then(leerHash);
 setInterval(async () => {
   pintarReloj();
   if (!usuario() || estado.sinWifi || estado.vista !== "lista") return;
-  const respuesta = await fetch("/api/estado");
-  if (!respuesta.ok) return;
-  const datos = await respuesta.json();
+  let datos;
+  try {
+    datos = await almacen.leer();
+  } catch {
+    return;
+  }
   tareas = datos.tareas;
   historial = datos.historial;
   PERSONAS = datos.personas;
