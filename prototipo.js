@@ -352,11 +352,22 @@ function indicadores(lista) {
     ["pendientes", "Pendientes", "Ninguna pendiente", lista.filter((t) => estadoTiempo(t) === "pendiente").length],
     ["completadas", "Completadas", "Ninguna completada", lista.filter((t) => estadoTiempo(t) === "completada").length]
   ];
-  return el("div", { class: "rejilla" }, grupos.map(([clase, plural, cero, n]) => (
-    el("div", { class: `indicador ${clase}` },
+  const valorDe = { vencidas: "vencida", proximas: "proxima", ejecucion: "ejecucion", pendientes: "pendiente", completadas: "completada" };
+  return el("div", { class: "rejilla", role: "group", "aria-label": "Filtrar por estado" }, grupos.map(([clase, plural, cero, n]) => {
+    const valor = valorDe[clase];
+    const activo = estado.filtro === valor;
+    return el("button", {
+      type: "button",
+      class: `indicador ${clase}${activo ? " activo" : ""}`,
+      "aria-pressed": activo ? "true" : "false",
+      onclick: () => {
+        estado.filtro = activo ? "todas" : valor;
+        pintar();
+      }
+    },
       el("div", { class: "numero", text: String(n) }),
-      el("div", { class: "pequeno etiqueta-estado", text: n === 0 ? cero : plural }))
-  )));
+      el("div", { class: "pequeno etiqueta-estado", text: n === 0 ? cero : plural }));
+  }));
 }
 
 function cajaObservacion(tarea) {
@@ -965,13 +976,39 @@ async function cargar() {
 
 window.addEventListener("hashchange", leerHash);
 window.addEventListener("popstate", leerHash);
-almacen.preparar().then(() => {
-  if (almacen.modo === "navegador") {
-    const pie = document.querySelector(".pie p");
-    if (pie) pie.textContent = "La hora es la de Quito. En esta web la copia del evento queda guardada en este navegador.";
-  }
-  return cargar();
-}).then(leerHash);
+function tonoOscuro(fase) {
+  const tonos = [[5, 3, 7], [11, 6, 18], [26, 18, 40]];
+  const x = ((fase % 1) + 1) % 1;
+  const i = Math.floor(x * tonos.length) % tonos.length;
+  const t = (x * tonos.length) % 1;
+  const a = tonos[i];
+  const b = tonos[(i + 1) % tonos.length];
+  const m = a.map((canal, n) => Math.round(canal + (b[n] - canal) * t));
+  return `rgb(${m[0]}, ${m[1]}, ${m[2]})`;
+}
+
+function pintarScroll() {
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const alto = document.documentElement.scrollHeight - window.innerHeight;
+  const avance = reducido || alto <= 0 ? 0 : Math.min(1, window.scrollY / alto);
+  const raiz = document.documentElement.style;
+  raiz.setProperty("--tono-cuerpo", tonoOscuro(avance));
+  raiz.setProperty("--tono-cabecera", tonoOscuro(avance + 0.33));
+  raiz.setProperty("--tono-pie", tonoOscuro(avance + 0.66));
+}
+
+document.addEventListener("click", (evento) => {
+  const boton = evento.target.closest(".boton");
+  if (!boton || boton.hasAttribute("disabled") || boton.classList.contains("peligro")) return;
+  boton.classList.add("pintado");
+  window.setTimeout(() => boton.classList.remove("pintado"), 700);
+});
+
+window.addEventListener("scroll", pintarScroll, { passive: true });
+window.addEventListener("resize", pintarScroll);
+pintarScroll();
+
+almacen.preparar().then(cargar).then(leerHash);
 setInterval(async () => {
   pintarReloj();
   if (!usuario() || estado.sinWifi || estado.vista !== "lista") return;
