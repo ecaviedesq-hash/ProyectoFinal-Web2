@@ -29,7 +29,7 @@ Todos entran con usuario y contraseña. No hay registro: las cuentas las crea un
 | Objetivo | Cómo sabrá el cliente que se cumplió |
 | --- | --- |
 | Saber quién hizo qué | En una tarea se ve qué paso marcó cada persona, a qué hora, y quién la confirmó, sin abrir un chat ni una hoja de cálculo. |
-| Detectar a tiempo lo que se atrasa | En el tablero, lo que está sin responsable y lo vencido aparece antes que lo demás, y lo que entra en los últimos 30 minutos se ve como próxima a vencer. |
+| Detectar a tiempo lo que se atrasa | En el tablero, lo vencido aparece primero, después lo próximo a vencer, y lo que entra en los últimos 30 minutos se ve como próxima a vencer. Si no hay responsables, se lee «Sin responsables». |
 | Que el staff trabaje desde el celular | Un estudiante marca un paso y confirma una tarea desde el teléfono, sin pedirle al administrador que lo anote. |
 | No perder el historial si alguien se va | Al eliminar a un estudiante, los pasos que marcó siguen mostrando su nombre. Si la tarea quedó sin nadie, el tablero dice «Sin responsables» y conserva su estado. |
 
@@ -60,7 +60,7 @@ Todos entran con usuario y contraseña. No hay registro: las cuentas las crea un
 | R1 | Hay dos perfiles: **administrador** y **estudiante de staff**, con los permisos de la sección 2. |
 | R2 | No hay registro. Solo un administrador crea la cuenta. La herramienta le da una contraseña temporal, que el estudiante reemplaza la primera vez que entra. El administrador se la comunica en persona `[SUPUESTO S-05]`. |
 | R3 | Si alguien olvida su contraseña, solo un administrador puede restablecerla. El restablecimiento genera otra contraseña temporal, que también se reemplaza al entrar. |
-| R4 | Una tarea tiene título, una hora límite (día y hora, en la hora de Quito) y una lista de pasos. Puede tener cero, uno o varios responsables. Sin título, sin al menos un paso o sin hora límite, no se puede crear `[SUPUESTO S-10]` `[SUPUESTO S-11]` `[SUPUESTO S-14]`. |
+| R4 | Una tarea tiene título, lugar, una hora límite (día y hora, en la hora de Quito) y una lista de pasos. El lugar es uno de estos: Salon azul, Casa Blanca, Potion Interno da vinci, Teatro Shakeaspeare, Teatro Calderon de la barca. Puede tener cero, uno o varios responsables. Sin título, sin lugar, sin al menos un paso o sin hora límite, no se puede crear `[SUPUESTO S-10]` `[SUPUESTO S-11]` `[SUPUESTO S-14]`. |
 | R5 | El checklist es **uno solo y compartido**. Cualquier responsable puede marcar o desmarcar cualquier paso mientras la tarea no esté completada, en cualquier orden. Cada marca y cada desmarca guarda quién lo hizo y a qué hora `[SUPUESTO S-03]`. |
 | R6 | Un administrador también puede marcar o desmarcar pasos de una tarea no completada. Queda registrado con su nombre `[SUPUESTO S-09]`. |
 | R7 | Mientras la tarea no esté completada, el administrador puede cambiar el título, la hora límite y los responsables. Puede agregar pasos, y puede editar o quitar solo pasos que nadie ha marcado. Un paso ya marcado conserva su texto, quién lo marcó y a qué hora: no se edita ni se elimina `[SUPUESTO S-04]` `[SUPUESTO S-13]`. |

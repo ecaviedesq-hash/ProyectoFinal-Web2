@@ -66,7 +66,7 @@ Resultado el 2 de diciembre: Camila ve la tarea del teatro con lugar, los dos pa
 
 ## Pendientes
 
-- La cuenta real y la contraseña temporal. Hoy el perfil se elige con un botón.
+- La cuenta real y la contraseña temporal quedaron en la spec 04. El estudiante entra con correo y contraseña.
 - La regla de confirmar y de no guardar sin red está en la pantalla y también escrita en `supabase/rls.sql`, pero esa base no está conectada.
 
 ## Revisión adversarial

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: turno-de-piso
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_CORREO
+        sync: false
+      - key: ADMIN_CLAVE
+        sync: false
+      - key: STAFF_CORREO
+        sync: false
+      - key: STAFF_CLAVE
+        sync: false
