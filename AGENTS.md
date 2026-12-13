@@ -7,9 +7,9 @@ Equipo: Mateo Sarango y Esteban Caviedes.
 ## Stack
 
 - HTML, CSS y JavaScript, sin framework. En la laptop se abre con `node server.js` en http://127.0.0.1:8777/. En GitHub Pages no hay servidor: `almacen.js` guarda la copia en el navegador.
-- Hay inicio de sesión. El administrador crea las cuentas de staff y la contraseña temporal se dice en persona. La sesión vive en una cookie del servidor. Las cuentas de revisión salen de variables de entorno, no del repositorio.
-- La base prevista es Supabase. Las reglas de acceso están en `supabase/rls.sql`. Todavía no hay un proyecto conectado.
-- En el frontend, si más adelante hay clave, solo va `SUPABASE_ANON_KEY`. La `service_role` no se escribe en el cliente ni se sube al repositorio. `.env.local` está en `.gitignore`.
+- Hay inicio de sesión. El administrador crea las cuentas de staff y la contraseña temporal se dice en persona. En la laptop la sesión vive en una cookie del servidor. En Vercel la sesión es la de Supabase Auth y queda en el navegador. Las cuentas de revisión salen de variables de entorno, no del repositorio.
+- La base en Vercel es Supabase, proyecto ProyectoFinalD2. Las reglas de acceso están en `supabase/rls.sql`. El navegador pide `SUPABASE_URL` y `SUPABASE_ANON_KEY` a `/api/config`. Sin esas variables, `node server.js` sigue con `data/evento.json` y GitHub Pages sigue en el navegador.
+- En el frontend solo va la clave anónima, y nunca se escribe en el repositorio. La `service_role` no se escribe en el cliente ni se sube. `.env.local` está en `.gitignore`.
 
 ## Antes de tocar la interfaz
 

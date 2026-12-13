@@ -38,7 +38,16 @@ const estado = {
   filtro: "todas",
   usuarioNuevo: "",
   usuarioError: "",
-  busqueda: ""
+  busqueda: "",
+  fichaId: "",
+  fichaNombre: "",
+  fichaRol: "estudiante",
+  fichaError: "",
+  cuentaId: "",
+  cuentaNombre: "",
+  cuentaRol: "estudiante",
+  cuentaError: "",
+  claveError: ""
 };
 
 const ICONOS = {
@@ -108,17 +117,29 @@ function visibles() {
   return ordenadas(lista);
 }
 
+function partesQuito(iso) {
+  const partes = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Guayaquil",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
+  if (partes.hour === "24") partes.hour = "00";
+  return partes;
+}
+
 function fmtFecha(iso) {
-  const d = new Date(iso);
+  const p = partesQuito(iso);
   const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${d.getDate()} ${meses[d.getMonth()]} ${d.getFullYear()}, ${hh}:${mm}`;
+  return `${Number(p.day)} ${meses[Number(p.month) - 1]} ${p.year}, ${p.hour}:${p.minute}`;
 }
 
 function fmtHora(iso) {
-  const d = new Date(iso);
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const p = partesQuito(iso);
+  return `${p.hour}:${p.minute}`;
 }
 
 function el(tag, attrs, ...hijos) {
@@ -211,10 +232,25 @@ async function guardar(cambio) {
     historial = datos.historial;
     PERSONAS = datos.personas;
     return true;
-  } catch {
-    tareas = JSON.parse(copiaTareas);
-    historial = JSON.parse(copiaHistorial);
-    avisoSinConexion();
+  } catch (error) {
+    let sincronizo = false;
+    if (almacen.modo === "supabase") {
+      try {
+        const datos = await almacen.leer();
+        tareas = datos.tareas;
+        historial = datos.historial;
+        PERSONAS = datos.personas;
+        sincronizo = true;
+      } catch {
+        sincronizo = false;
+      }
+    }
+    if (!sincronizo) {
+      tareas = JSON.parse(copiaTareas);
+      historial = JSON.parse(copiaHistorial);
+    }
+    if (error && error.regla) estado.aviso = { tipo: "error", texto: error.message };
+    else avisoSinConexion();
     pintar();
     return false;
   }
@@ -292,8 +328,11 @@ function vistaEntrada() {
 function vistaClave() {
   return el("section", { class: "panel entrada" },
     bloqueAviso(),
+    debeCambiar() ? null : el("a", { class: "boton secundario", href: "#/", text: "Volver", style: "align-self:flex-start" }),
     el("h1", { text: "Nueva contraseña" }),
-    el("p", { class: "suave", text: "La contraseña temporal se reemplaza ahora. Elige una de al menos 8 caracteres." }),
+    el("p", { class: "suave", text: almacen.modo === "supabase"
+      ? "Esta contraseña es la de tu sesión. La de otra persona se cambia en el panel de Supabase. Elige una de al menos 8 caracteres."
+      : "La contraseña temporal se reemplaza ahora. Elige una de al menos 8 caracteres." }),
     el("form", {
       novalidate: true,
       onsubmit: async (e) => {
@@ -386,7 +425,7 @@ function cajaObservacion(tarea) {
         e.target.dataset.previo = texto;
         const ok = await guardar(() => {
           tarea.observacion = texto;
-          anotar(tarea.id, texto ? "Dejó una observación." : "Borró la observación.");
+          anotar(tarea.id, texto ? `Dejó una observación: ${texto}` : "Borró la observación.");
           estado.aviso = null;
         });
         if (!ok) {
@@ -438,7 +477,9 @@ function vistaLista() {
   const lista = visibles();
   const titulo = esAdmin() ? "Tablero de cumplimiento" : "Mis tareas";
   const vacio = esAdmin()
-    ? el("div", { class: "vacio" }, el("h2", { text: "No hay tareas con ese filtro" }), el("p", { class: "suave pequeno", text: "Prueba otro estado o limpia la búsqueda." }))
+    ? (tareas.length
+      ? el("div", { class: "vacio" }, el("h2", { text: "No hay tareas con ese filtro" }), el("p", { class: "suave pequeno", text: "Prueba otro estado o limpia la búsqueda." }))
+      : el("div", { class: "vacio" }, el("h2", { text: "Todavía no hay tareas" }), el("p", { class: "suave pequeno", text: "Cuando crees la primera, va a aparecer en el tablero." })))
     : el("div", { class: "vacio" }, el("h2", { text: "No tienes tareas" }), el("p", { class: "suave pequeno", text: "Cuando un administrador te asigne una, va a aparecer aquí." }));
 
   const filtros = esAdmin() ? el("div", { class: "fila" },
@@ -462,6 +503,10 @@ function vistaLista() {
       el("h1", { text: titulo }),
       el("div", { class: "fila" },
         el("a", { class: "boton secundario", href: "#/historial", text: "Historial" }),
+        almacen.modo === "supabase" ? el("button", {
+          type: "button", class: "boton secundario", text: "Contraseña",
+          onclick: () => { estado.vista = "clave"; estado.aviso = null; estado.claveError = ""; pintar(); }
+        }) : null,
         esAdmin() ? el("a", { class: "boton secundario", href: "#/usuarios", text: "Usuarios" }) : null,
         esAdmin() ? el("a", { class: "boton primario", href: "#/nueva", text: "Nueva tarea" }) : null)),
     esAdmin() ? indicadores(tareas) : null,
@@ -695,13 +740,169 @@ function armarLimite(fecha, hora) {
   return Number.isNaN(momento.getTime()) ? "" : iso;
 }
 
+function opcionRol(valor, actual, texto) {
+  return el("option", { value: valor, selected: actual === valor ? true : null, text: texto });
+}
+
+function panelCuentasNube() {
+  if (!estado.fichaId || !PERSONAS.some((p) => p.id === estado.fichaId)) {
+    const primera = PERSONAS[0];
+    estado.fichaId = primera ? primera.id : "";
+    estado.fichaNombre = primera ? primera.nombre : "";
+    estado.fichaRol = primera ? primera.rol : "estudiante";
+  }
+  return el("div", { class: "pila" },
+    el("form", {
+      class: "panel",
+      novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        if (!estado.fichaId) return;
+        if (estado.sinWifi) {
+          avisoSinConexion();
+          pintar();
+          return;
+        }
+        const cuerpo = await almacen.actualizarPerfil(estado.fichaId, estado.fichaNombre, estado.fichaRol);
+        if (!cuerpo.ok) {
+          estado.fichaError = cuerpo.error || "No se pudo guardar la ficha.";
+          pintar();
+          return;
+        }
+        PERSONAS = cuerpo.personas;
+        if (cuerpo.tareas) tareas = cuerpo.tareas;
+        if (cuerpo.historial) historial = cuerpo.historial;
+        const guardada = PERSONAS.find((p) => p.id === estado.fichaId);
+        if (guardada) {
+          estado.fichaNombre = guardada.nombre;
+          estado.fichaRol = guardada.rol;
+        }
+        estado.fichaError = "";
+        estado.aviso = {
+          tipo: "exito",
+          texto: guardada && guardada.id === estado.usuarioId && guardada.rol !== "admin"
+            ? "La ficha quedó guardada. Si ya no eres administrador, al recargar verás solo tus tareas."
+            : "La ficha quedó guardada."
+        };
+        pintar();
+      }
+    },
+      el("h2", { text: "Nombre y rol" }),
+      el("p", { class: "suave pequeno", text: estado.fichaId ? `Id de Authentication: ${estado.fichaId}` : "Todavía no hay fichas." }),
+      PERSONAS.length ? el("div", { class: "campo" },
+        el("label", { for: "ficha-persona", text: "Ficha" }),
+        el("select", {
+          id: "ficha-persona",
+          onchange: (e) => {
+            const persona = PERSONAS.find((p) => p.id === e.target.value);
+            if (!persona) return;
+            estado.fichaId = persona.id;
+            estado.fichaNombre = persona.nombre;
+            estado.fichaRol = persona.rol;
+            estado.fichaError = "";
+            pintar();
+          }
+        }, PERSONAS.map((p) => el("option", { value: p.id, selected: p.id === estado.fichaId ? true : null, text: p.nombre })))) : null,
+      el("div", { class: `campo${estado.fichaError ? " error" : ""}` },
+        el("label", { for: "ficha-nombre", text: "Nombre" }),
+        el("input", { id: "ficha-nombre", value: estado.fichaNombre, oninput: (e) => { estado.fichaNombre = e.target.value; } }),
+        estado.fichaError ? el("p", { class: "mensaje", text: estado.fichaError }) : null),
+      el("div", { class: "campo" },
+        el("label", { for: "ficha-rol", text: "Rol" }),
+        el("select", { id: "ficha-rol", onchange: (e) => { estado.fichaRol = e.target.value; } },
+          opcionRol("admin", estado.fichaRol, "Administrador"),
+          opcionRol("estudiante", estado.fichaRol, "Staff"))),
+      el("button", { type: "submit", class: "boton primario", text: "Guardar ficha", disabled: PERSONAS.length ? null : true })),
+    el("form", {
+      class: "panel",
+      novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        const datos = new FormData(e.target);
+        estado.cuentaId = String(datos.get("id") || "").trim();
+        estado.cuentaNombre = String(datos.get("nombre") || "");
+        estado.cuentaRol = String(datos.get("rol") || "estudiante");
+        if (estado.sinWifi) {
+          avisoSinConexion();
+          pintar();
+          return;
+        }
+        const cuerpo = await almacen.crearFicha(estado.cuentaId, estado.cuentaNombre, estado.cuentaRol);
+        if (!cuerpo.ok) {
+          estado.cuentaError = cuerpo.error || "No se pudo guardar la ficha.";
+          pintar();
+          return;
+        }
+        PERSONAS = cuerpo.personas;
+        estado.cuentaId = "";
+        estado.cuentaNombre = "";
+        estado.cuentaRol = "estudiante";
+        estado.cuentaError = "";
+        estado.fichaId = "";
+        estado.aviso = { tipo: "exito", texto: "La ficha ya está en el staff. La contraseña sigue siendo la de Authentication." };
+        pintar();
+      }
+    },
+      el("h2", { text: "Ficha de una cuenta ya creada" }),
+      el("p", { class: "suave pequeno", text: "El id se copia de Authentication, en el panel de Supabase. Sin esa cuenta, la ficha no se puede guardar." }),
+      el("div", { class: `campo${estado.cuentaError ? " error" : ""}` },
+        el("label", { for: "cuenta-id", text: "Id de la cuenta" }),
+        el("input", { id: "cuenta-id", name: "id", value: estado.cuentaId, autocomplete: "off" }),
+        el("label", { for: "cuenta-nombre", text: "Nombre" }),
+        el("input", { id: "cuenta-nombre", name: "nombre", value: estado.cuentaNombre }),
+        el("label", { for: "cuenta-rol", text: "Rol" }),
+        el("select", { id: "cuenta-rol", name: "rol" },
+          opcionRol("estudiante", estado.cuentaRol, "Staff"),
+          opcionRol("admin", estado.cuentaRol, "Administrador")),
+        estado.cuentaError ? el("p", { class: "mensaje", text: estado.cuentaError }) : null),
+      el("button", { type: "submit", class: "boton primario", text: "Agregar ficha" })),
+    el("form", {
+      class: "panel",
+      novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        const datos = new FormData(e.target);
+        const clave = String(datos.get("clave") || "");
+        const repetida = String(datos.get("repetida") || "");
+        if (clave !== repetida) {
+          estado.claveError = "Las dos contraseñas tienen que coincidir.";
+          pintar();
+          return;
+        }
+        if (estado.sinWifi) {
+          avisoSinConexion();
+          pintar();
+          return;
+        }
+        const resultado = await almacen.cambiarClave(clave);
+        if (!resultado.ok) {
+          estado.claveError = resultado.error || "No se pudo cambiar la contraseña.";
+          pintar();
+          return;
+        }
+        estado.claveError = "";
+        estado.aviso = { tipo: "exito", texto: "La contraseña quedó guardada." };
+        pintar();
+      }
+    },
+      el("h2", { text: "Cambiar mi contraseña" }),
+      el("p", { class: "suave pequeno", text: "Solo cambia la contraseña de quien está en esta sesión. La de otra persona se restablece en el panel de Supabase." }),
+      el("div", { class: `campo${estado.claveError ? " error" : ""}` },
+        el("label", { for: "clave-propia", text: "Contraseña nueva" }),
+        el("input", { id: "clave-propia", name: "clave", type: "password", autocomplete: "new-password" }),
+        el("label", { for: "clave-propia-2", text: "Repetir contraseña" }),
+        el("input", { id: "clave-propia-2", name: "repetida", type: "password", autocomplete: "new-password" }),
+        estado.claveError ? el("p", { class: "mensaje", text: estado.claveError }) : null),
+      el("button", { type: "submit", class: "boton primario", text: "Guardar contraseña" })));
+}
+
 function vistaUsuarios() {
   if (!esAdmin()) return vistaLista();
   const filas = PERSONAS.map((p) => el("tr", {},
     el("td", { text: p.nombre }),
-    el("td", { text: p.correo || "Sin correo" }),
+    el("td", { text: p.correo || (almacen.modo === "supabase" ? "En Authentication" : "Sin correo") }),
     el("td", { text: p.rol === "admin" ? "Administrador" : "Staff" }),
-    el("td", { text: p.claveTemporal ? p.claveTemporal : "Ya ingresó" }),
+    el("td", { text: almacen.modo === "supabase" ? "En el panel de Supabase" : (p.claveTemporal ? p.claveTemporal : "Ya ingresó") }),
     el("td", {}, p.rol === "admin" ? null : el("div", { class: "fila" },
       el("button", {
         type: "button", class: "boton secundario", text: "Restablecer",
@@ -729,7 +930,7 @@ function vistaUsuarios() {
           PERSONAS = cuerpo.personas;
           tareas = cuerpo.tareas;
           historial = cuerpo.historial;
-          estado.aviso = { tipo: "exito", texto: `${p.nombre} ya no está en el staff. Lo que marcó sigue con su nombre.` };
+          estado.aviso = { tipo: "exito", texto: cuerpo.aviso || `${p.nombre} ya no está en el staff. Lo que marcó sigue con su nombre.` };
           pintar();
         }
       })))));
@@ -738,7 +939,9 @@ function vistaUsuarios() {
     el("div", { class: "encabezado" },
       el("h1", { text: "Administrar usuarios" }),
       el("a", { class: "boton secundario", href: "#/", text: "Volver" })),
-    el("p", { class: "suave", text: "Solo el administrador crea las cuentas de staff. No hay registro propio. La contraseña temporal se dice en persona." }),
+    el("p", { class: "suave", text: almacen.modo === "supabase"
+      ? "La cuenta (correo y contraseña) se crea en el panel de Supabase, en Authentication, y la contraseña se dice en persona. Aquí se guarda la ficha: nombre y rol. Restablecer la contraseña de otra persona, o borrar su acceso, también se hace en ese panel."
+      : "Solo el administrador crea las cuentas de staff. No hay registro propio. La contraseña temporal se dice en persona." }),
     el("div", { class: "rejilla-usuarios" },
       el("div", { class: "panel" },
         el("h2", { text: "Usuarios registrados", style: "margin-bottom:12px" }),
@@ -746,7 +949,7 @@ function vistaUsuarios() {
           el("table", {},
             el("thead", {}, el("tr", {}, ["Nombre", "Correo", "Tipo", "Contraseña temporal", ""].map((t) => el("th", { text: t })))),
             el("tbody", {}, filas)))),
-      el("form", {
+      almacen.modo === "supabase" ? panelCuentasNube() : el("form", {
         class: "panel",
         novalidate: true,
         onsubmit: async (e) => {
@@ -908,7 +1111,7 @@ function pintar() {
   const main = document.getElementById("contenido");
   const vista = !usuario()
     ? vistaEntrada()
-    : debeCambiar() ? vistaClave()
+    : (debeCambiar() || estado.vista === "clave") ? vistaClave()
     : estado.vista === "detalle" ? vistaDetalle()
       : estado.vista === "nueva" ? vistaNueva()
         : estado.vista === "historial" ? vistaHistorial()

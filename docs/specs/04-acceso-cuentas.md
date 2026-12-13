@@ -48,7 +48,7 @@ Entrar pide correo y contraseña. Administrar usuarios muestra nombre, correo, t
 | `server.js` | Alta, entrada, cambio de clave, restablecer y sacar del staff |
 | `almacen.js` | Las mismas reglas cuando no hay servidor |
 | `prototipo.js` | Pantallas de entrada, clave nueva y usuarios |
-| `supabase/rls.sql` | Las mismas reglas escritas para la base. Todavía no hay un proyecto conectado |
+| `supabase/rls.sql` | Las mismas reglas en la base, ya aplicadas en ProyectoFinalD2 |
 
 ## Verificación
 
@@ -59,5 +59,5 @@ Entrar pide correo y contraseña. Administrar usuarios muestra nombre, correo, t
 
 ## Pendientes
 
-- Aplicar `supabase/rls.sql` en un proyecto de Supabase.
+- En Vercel la sesión, las fichas, las tareas y el historial usan Supabase. Crear el correo, restablecer la contraseña de otra persona y desactivar el acceso se hace en el panel de Supabase: la clave pública no puede hacerlo.
 - Las dos cuentas de revisión viven en las variables del servicio, no en este archivo.

@@ -27,7 +27,17 @@ Abrir http://127.0.0.1:8777/
 
 Hay que copiar `.env.example` a `.env.local` y completar las cuentas de revisión. La hora es la de Quito. En la laptop los datos quedan en `data/evento.json`, que no se sube al repositorio.
 
-GitHub Pages, en https://ecaviedesq-hash.github.io/ProyectoFinal-Web2/, no ejecuta el servidor. Cada navegador guarda su propia copia. La entrega usa el servicio Node.
+GitHub Pages, en https://ecaviedesq-hash.github.io/ProyectoFinal-Web2/, no ejecuta el servidor. Cada navegador guarda su propia copia.
+
+## En Vercel
+
+https://proyectofinal-web2.vercel.app
+
+Esa dirección comparte una sola copia en Supabase. El navegador lee la URL y la clave anónima desde `/api/config`, que toma `SUPABASE_URL` y `SUPABASE_ANON_KEY` del entorno de Vercel. No hace falta volver a pegarlas en el repositorio.
+
+Para entrar hace falta una cuenta creada en Authentication y una ficha en Usuarios (nombre y rol `admin` o `estudiante`). Crear el correo, restablecer la contraseña de otra persona y desactivar el acceso se hace en el panel de Supabase. El nombre, el rol, las tareas, el checklist y el historial se guardan desde la aplicación. La hora que se muestra es la de Quito.
+
+Si esas variables no están, la misma web vuelve a la copia del navegador. En la laptop, `node server.js` no las usa: sigue con la cookie y `data/evento.json`.
 
 ## Recorrido para la presentación
 
@@ -43,6 +53,6 @@ GitHub Pages, en https://ecaviedesq-hash.github.io/ProyectoFinal-Web2/, no ejecu
 - `docs/specs/` — una spec por funcionalidad, con wireframes.
 - `docs/deuda-tecnica.md` — lo que quedó corto para llegar a hoy.
 - `docs/cliente/demo-2-dic.md` — guion y espacio para lo que diga el cliente.
-- `supabase/rls.sql` — quién puede ver y modificar qué, en la base. Aún no está aplicado a un proyecto.
+- `supabase/rls.sql` — quién puede ver y modificar qué. Está aplicado en el proyecto ProyectoFinalD2.
 
 La clave `service_role` no va en este repositorio. `.env.local` tampoco.
