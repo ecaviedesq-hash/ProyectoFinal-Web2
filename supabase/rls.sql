@@ -1,6 +1,6 @@
 -- Reglas de quién ve y modifica qué. Viven en la base, no solo en la pantalla.
--- La demo del 2 de diciembre todavía no está conectada a un proyecto Supabase.
--- Cuando se conecte, este archivo se aplica ahí. La clave de servicio no se escribe en el cliente.
+-- El proyecto conectado es ProyectoFinalD2. La clave de servicio no se escribe en el cliente.
+-- El navegador solo usa la clave anónima, leída en Vercel desde /api/config.
 
 create table if not exists perfiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -116,6 +116,7 @@ create policy pasos_marcar on pasos
 create or replace function impedir_editar_paso_marcado()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   if old.marcado_en is not null and new.texto is distinct from old.texto then
@@ -138,6 +139,7 @@ create trigger pasos_texto
 create or replace function controlar_confirmacion()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 declare
   pendientes int;
@@ -177,3 +179,62 @@ drop trigger if exists tareas_confirmacion on tareas;
 create trigger tareas_confirmacion
   before update on tareas
   for each row execute function controlar_confirmacion();
+
+-- El administrador crea y quita pasos. Un paso ya marcado no se borra (R7).
+create policy pasos_admin_insertar on pasos
+  for insert
+  to authenticated
+  with check (es_admin());
+
+create policy pasos_admin_borrar on pasos
+  for delete
+  to authenticated
+  using (es_admin() and marcado_en is null);
+
+-- Confirmar es un update. El trigger exige responsable y checklist completo (R8).
+create policy tareas_confirmar on tareas
+  for update
+  to authenticated
+  using (es_responsable(id))
+  with check (es_responsable(id));
+
+-- En una tarea propia se leen los nombres de quien la comparte, la marcó o la confirmó (R5, R13, R15).
+create policy perfiles_companeros on perfiles
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1
+      from responsables mio
+      join responsables otro on otro.tarea_id = mio.tarea_id
+      where mio.perfil_id = (select auth.uid())
+        and otro.perfil_id = perfiles.id
+    )
+    or exists (
+      select 1
+      from responsables mio
+      join pasos p on p.tarea_id = mio.tarea_id
+      where mio.perfil_id = (select auth.uid())
+        and p.marcado_por = perfiles.id
+    )
+    or exists (
+      select 1
+      from responsables mio
+      join tareas t on t.id = mio.tarea_id
+      where mio.perfil_id = (select auth.uid())
+        and t.confirmada_por = perfiles.id
+    )
+    or exists (
+      select 1
+      from responsables mio
+      join historial h on h.tarea_id = mio.tarea_id
+      where mio.perfil_id = (select auth.uid())
+        and h.quien = perfiles.id
+    )
+  );
+
+create index if not exists pasos_tarea_idx on pasos (tarea_id);
+create index if not exists historial_tarea_idx on historial (tarea_id);
+
+grant select on perfiles, tareas, responsables, pasos, historial to anon;
+grant select, insert, update, delete on perfiles, tareas, responsables, pasos, historial to authenticated;
